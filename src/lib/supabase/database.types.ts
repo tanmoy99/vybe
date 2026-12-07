@@ -20,16 +20,17 @@ export type Database = {
           actor_id: string | null
           created_at: string
           id: number
-          metadata: Json
+          metadata: NonNullable<Json>
           target_id: string | null
           target_type: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
           id?: never
-          metadata?: Json
+          metadata?: NonNullable<Json>
           target_id?: string | null
           target_type?: string | null
         }
@@ -38,7 +39,7 @@ export type Database = {
           actor_id?: string | null
           created_at?: string
           id?: never
-          metadata?: Json
+          metadata?: NonNullable<Json>
           target_id?: string | null
           target_type?: string | null
         }
@@ -50,6 +51,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -87,6 +89,7 @@ export type Database = {
           id: string
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -144,6 +147,7 @@ export type Database = {
           slug: string
           tagline: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -190,6 +194,7 @@ export type Database = {
           reason: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           banned_by?: string | null
           community_id: string
@@ -235,6 +240,7 @@ export type Database = {
           role: Database["public"]["Enums"]["community_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           community_id: string
           joined_at?: string
@@ -276,6 +282,7 @@ export type Database = {
           is_anonymous: boolean
           kind: Database["public"]["Enums"]["post_kind"]
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           body: string
@@ -333,6 +340,7 @@ export type Database = {
           sender_id: string
           status: Database["public"]["Enums"]["connection_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -376,6 +384,7 @@ export type Database = {
           last_read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           last_read_at?: string
@@ -410,6 +419,7 @@ export type Database = {
           last_message_at: string | null
           match_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -438,6 +448,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           max_tier?: number
           updated_at?: string
@@ -465,6 +476,7 @@ export type Database = {
           mode: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -494,6 +506,7 @@ export type Database = {
           status: Database["public"]["Enums"]["rsvp_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -537,6 +550,7 @@ export type Database = {
           starts_at: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           area_label: string
           cancelled_at?: string | null
@@ -592,6 +606,7 @@ export type Database = {
           sort_order: number
           world_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -625,6 +640,7 @@ export type Database = {
           sort_order: number
           subcategory_id: number
         }
+        ComputedFields: never
         Insert: {
           id?: number
           is_active?: boolean
@@ -663,6 +679,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           category_id: number
           default_visibility?: Database["public"]["Enums"]["interest_visibility"]
@@ -703,6 +720,7 @@ export type Database = {
           native_name: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           is_active?: boolean
@@ -728,6 +746,7 @@ export type Database = {
           user_a: string
           user_b: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ended_at?: string | null
@@ -770,6 +789,7 @@ export type Database = {
           id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           conversation_id: string
@@ -815,6 +835,7 @@ export type Database = {
           target_type: string | null
           target_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -870,6 +891,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           community_activity?: boolean
           connection_requests?: boolean
@@ -907,6 +929,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -937,6 +960,49 @@ export type Database = {
           },
         ]
       }
+      plan_members: {
+        Row: {
+          created_at: string
+          note: string | null
+          plan_id: string
+          responded_at: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          note?: string | null
+          plan_id: string
+          responded_at?: string | null
+          status: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          note?: string | null
+          plan_id?: string
+          responded_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_members_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_messages: {
         Row: {
           body: string
@@ -946,6 +1012,7 @@ export type Database = {
           plan_id: string
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -962,7 +1029,83 @@ export type Database = {
           plan_id?: string
           sender_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "plan_messages_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plan_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plans: {
+        Row: {
+          area_label: string
+          cancelled_at: string | null
+          community_id: string | null
+          created_at: string
+          crew_size: number
+          host_id: string
+          id: string
+          kind: string
+          pitch: string | null
+          starts_at: string
+          tags: string[]
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          area_label: string
+          cancelled_at?: string | null
+          community_id?: string | null
+          created_at?: string
+          crew_size: number
+          host_id: string
+          id?: string
+          kind: string
+          pitch?: string | null
+          starts_at: string
+          tags?: string[]
+          title: string
+        }
+        Update: {
+          area_label?: string
+          cancelled_at?: string | null
+          community_id?: string | null
+          created_at?: string
+          crew_size?: number
+          host_id?: string
+          id?: string
+          kind?: string
+          pitch?: string | null
+          starts_at?: string
+          tags?: string[]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plans_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plans_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       poll_options: {
         Row: {
@@ -971,6 +1114,7 @@ export type Database = {
           position: number
           post_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           label: string
@@ -1000,6 +1144,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           option_id: string
@@ -1056,6 +1201,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           age_max?: number
           age_min?: number
@@ -1119,6 +1265,7 @@ export type Database = {
           terms_accepted_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_status?: Database["public"]["Enums"]["account_status"]
           adult_attested_at: string
@@ -1156,6 +1303,7 @@ export type Database = {
           post_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -1192,6 +1340,7 @@ export type Database = {
           name: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           boundary: unknown
           code: string
@@ -1216,12 +1365,13 @@ export type Database = {
           resolution_note: string | null
           resolved_at: string | null
           resolved_by: string | null
-          snapshot: Json
+          snapshot: NonNullable<Json>
           status: Database["public"]["Enums"]["report_status"]
           target_id: string | null
           target_type: string
           target_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string | null
@@ -1231,7 +1381,7 @@ export type Database = {
           resolution_note?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           status?: Database["public"]["Enums"]["report_status"]
           target_id?: string | null
           target_type: string
@@ -1246,7 +1396,7 @@ export type Database = {
           resolution_note?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           status?: Database["public"]["Enums"]["report_status"]
           target_id?: string | null
           target_type?: string
@@ -1282,6 +1432,7 @@ export type Database = {
           id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           id?: never
@@ -1314,6 +1465,7 @@ export type Database = {
           source: string
           state: string
         }
+        ComputedFields: never
         Insert: {
           boundary?: unknown
           centroid: unknown
@@ -1354,6 +1506,7 @@ export type Database = {
           user_id: string
           visibility: Database["public"]["Enums"]["interest_visibility"]
         }
+        ComputedFields: never
         Insert: {
           details: string
           subcategory_id: number
@@ -1393,6 +1546,7 @@ export type Database = {
           user_id: string
           visibility: Database["public"]["Enums"]["interest_visibility"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           intensity?: number
@@ -1432,6 +1586,7 @@ export type Database = {
           proficiency: Database["public"]["Enums"]["language_proficiency"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           language_code: string
@@ -1470,6 +1625,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           source?: Database["public"]["Enums"]["location_source"]
           suburb_id: number
@@ -1508,6 +1664,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           discoverable?: boolean
           discovery_paused?: boolean
@@ -1541,6 +1698,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           granted_at?: string
           granted_by?: string | null
@@ -1603,11 +1761,13 @@ export type Database = {
       }
       add_comment: { Args: { p_body: string; p_post: string }; Returns: string }
       age_in_years: { Args: { dob: string }; Returns: number }
+      am_i_plan_crew: { Args: { p_plan: string }; Returns: boolean }
       block_user: { Args: { p_user: string }; Returns: undefined }
       can_i_message: { Args: { conv: string }; Returns: boolean }
       can_message: { Args: { conv: string; uid: string }; Returns: boolean }
       can_moderate: { Args: { p_community: string }; Returns: boolean }
       cancel_event: { Args: { p_event: string }; Returns: undefined }
+      cancel_plan: { Args: { p_plan: string }; Returns: undefined }
       cancel_rsvp: { Args: { p_event: string }; Returns: undefined }
       community_ban: {
         Args: { p_community: string; p_reason?: string; p_user: string }
@@ -1631,7 +1791,7 @@ export type Database = {
           reactions: Json
         }[]
       }
-      complete_onboarding: { Args: never; Returns: string }
+      complete_onboarding: { Args: Record<PropertyKey, never>; Returns: string }
       conversation_peer: {
         Args: { p_conversation: string }
         Returns: {
@@ -1649,6 +1809,18 @@ export type Database = {
           p_description: string
           p_ends: string
           p_starts: string
+          p_title: string
+        }
+        Returns: string
+      }
+      create_plan: {
+        Args: {
+          p_area: string
+          p_crew_size: number
+          p_kind: string
+          p_pitch: string
+          p_starts: string
+          p_tags?: string[]
           p_title: string
         }
         Returns: string
@@ -1712,8 +1884,10 @@ export type Database = {
       }
       is_conversation_member: { Args: { conv: string }; Returns: boolean }
       is_discoverable: { Args: { uid: string }; Returns: boolean }
+      is_plan_crew: { Args: { p_plan: string; uid: string }; Returns: boolean }
       join_community: { Args: { p_community: string }; Returns: undefined }
       leave_community: { Args: { p_community: string }; Returns: undefined }
+      leave_plan: { Args: { p_plan: string }; Returns: undefined }
       moderate_content: {
         Args: {
           p_hide: boolean
@@ -1724,7 +1898,7 @@ export type Database = {
         Returns: undefined
       }
       my_connections: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           connection_type: string
           conversation_id: string
@@ -1740,7 +1914,7 @@ export type Database = {
         }[]
       }
       my_discovery_readiness: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           discoverable: boolean
           has_location: boolean
@@ -1759,83 +1933,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      post_comments: {
-        Args: { p_post: string }
-        Returns: {
-          author_label: string
-          body: string
-          comment_id: string
-          created_at: string
-          hidden: boolean
-          is_mine: boolean
-        }[]
-      }
-      report_content: {
-        Args: {
-          p_details?: string
-          p_reason: string
-          p_target_id: string
-          p_target_type: string
-        }
-        Returns: string
-      }
-      respond_connection_request: {
-        Args: { p_accept: boolean; p_request: string }
-        Returns: string
-      }
-      rsvp_event: {
-        Args: {
-          p_event: string
-          p_status: Database["public"]["Enums"]["rsvp_status"]
-        }
-        Returns: undefined
-      }
-      send_connection_request: {
-        Args: { p_kind?: string; p_note?: string; p_recipient: string }
-        Returns: string
-      }
-      set_my_category_interests: {
-        Args: {
-          choices: Json
-          details: Json
-          p_category_id: number
-          visibility: Json
-        }
-        Returns: undefined
-      }
-      set_my_languages: {
-        Args: { langs: Json; multilingual: boolean }
-        Returns: undefined
-      }
-      suggest_suburb: {
-        Args: { lat: number; lon: number }
-        Returns: {
-          id: number
-          name: string
-          state: string
-        }[]
-      }
-      toggle_reaction: {
-        Args: { p_emoji: string; p_post: string }
-        Returns: boolean
-      }
-      unblock_user: { Args: { p_user: string }; Returns: undefined }
-      unmatch: { Args: { p_conversation: string }; Returns: undefined }
-      am_i_plan_crew: { Args: { p_plan: string }; Returns: boolean }
-      cancel_plan: { Args: { p_plan: string }; Returns: undefined }
-      create_plan: {
-        Args: {
-          p_area: string
-          p_crew_size: number
-          p_kind: string
-          p_pitch: string
-          p_starts: string
-          p_tags?: string[]
-          p_title: string
-        }
-        Returns: string
-      }
-      leave_plan: { Args: { p_plan: string }; Returns: undefined }
+      plan_crew_count: { Args: { p_plan: string }; Returns: number }
       plan_detail: {
         Args: { p_plan: string }
         Returns: {
@@ -1885,12 +1983,80 @@ export type Database = {
           user_id: string
         }[]
       }
-      request_to_join_plan: { Args: { p_note?: string; p_plan: string }; Returns: undefined }
+      post_comments: {
+        Args: { p_post: string }
+        Returns: {
+          author_label: string
+          body: string
+          comment_id: string
+          created_at: string
+          hidden: boolean
+          is_mine: boolean
+        }[]
+      }
+      report_content: {
+        Args: {
+          p_details?: string
+          p_reason: string
+          p_target_id: string
+          p_target_type: string
+        }
+        Returns: string
+      }
+      request_to_join_plan: {
+        Args: { p_note?: string; p_plan: string }
+        Returns: undefined
+      }
+      respond_connection_request: {
+        Args: { p_accept: boolean; p_request: string }
+        Returns: string
+      }
       respond_to_plan_request: {
         Args: { p_accept: boolean; p_plan: string; p_user: string }
         Returns: undefined
       }
-      send_plan_message: { Args: { p_body: string; p_plan: string }; Returns: string }
+      rsvp_event: {
+        Args: {
+          p_event: string
+          p_status: Database["public"]["Enums"]["rsvp_status"]
+        }
+        Returns: undefined
+      }
+      send_connection_request: {
+        Args: { p_kind?: string; p_note?: string; p_recipient: string }
+        Returns: string
+      }
+      send_plan_message: {
+        Args: { p_body: string; p_plan: string }
+        Returns: string
+      }
+      set_my_category_interests: {
+        Args: {
+          choices: Json
+          details: Json
+          p_category_id: number
+          visibility: Json
+        }
+        Returns: undefined
+      }
+      set_my_languages: {
+        Args: { langs: Json; multilingual: boolean }
+        Returns: undefined
+      }
+      suggest_suburb: {
+        Args: { lat: number; lon: number }
+        Returns: {
+          id: number
+          name: string
+          state: string
+        }[]
+      }
+      toggle_reaction: {
+        Args: { p_emoji: string; p_post: string }
+        Returns: boolean
+      }
+      unblock_user: { Args: { p_user: string }; Returns: undefined }
+      unmatch: { Args: { p_conversation: string }; Returns: undefined }
       upcoming_events: {
         Args: { p_community?: string; p_mine?: boolean }
         Returns: {

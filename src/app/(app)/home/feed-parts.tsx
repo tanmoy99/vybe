@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, MapPin, Plus, Sparkles, Users } from "lucide-react";
 import { AvatarOrb } from "@/components/vybe/avatar-orb";
+import { PersonAvatar } from "@/components/vybe/person-avatar";
 import type { Candidate } from "@/lib/discovery";
 import { hueFor } from "@/lib/person-hue";
 import { planKind } from "@/lib/plan-kinds";
@@ -136,7 +137,7 @@ export function PeopleRow({ people }: { people: Candidate[] }) {
         {people.map((p) => (
           <li key={p.id} className="w-40 shrink-0">
             <Link href="/radar" className="flex h-full flex-col items-center rounded-2xl border border-ink/10 bg-ink/[0.03] p-4 text-center transition-colors hover:border-violet/40">
-              <AvatarOrb hue={hueFor(p.id)} className="size-16" />
+              <PersonAvatar id={p.id} face={p.face} className="size-16" />
               <p className="mt-2 w-full truncate font-semibold">{p.nickname}</p>
               <p className="text-xs text-muted-foreground">
                 {p.age}

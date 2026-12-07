@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonAvatar, type Face } from "@/components/vybe/person-avatar";
 import { TIER_LABEL } from "@/lib/matching/explain";
 import { hueFor } from "@/lib/person-hue";
 import { personEmoji } from "@/lib/world-emoji";
@@ -12,7 +13,11 @@ type Node = {
   wavelength: number;
   shared: { world: string; love: boolean }[];
   highlights: { world: string }[];
+  face: Face | null;
 };
+
+/** Someone who has a photo you can see, or a built avatar. */
+const hasLook = (f: Face | null) => Boolean(f && (f.photoUrl || f.avatar));
 
 const BUBBLE: Record<string, string> = {
   violet: "from-[#c4adff] to-[#6a4fd6] ring-[#b89bff]/60",
@@ -91,9 +96,18 @@ export function RadarOrbit({ people, onSelect, center }: { people: Node[]; onSel
                   aria-label={`${p.nickname}, ${p.age}, ${TIER_LABEL[p.tier]}`}
                 >
                   <span
-                    className={`flex aspect-square w-full items-center justify-center rounded-full bg-gradient-to-br shadow-lg ring-2 ring-offset-2 ring-offset-background ${BUBBLE[hueFor(p.id)]} group-focus-visible:ring-white`}
+                    className={`relative flex aspect-square w-full items-center justify-center rounded-full bg-gradient-to-br shadow-lg ring-2 ring-offset-2 ring-offset-background ${BUBBLE[hueFor(p.id)]} group-focus-visible:ring-white`}
                   >
-                    {emoji ? (
+                    {hasLook(p.face) ? (
+                      <>
+                        <PersonAvatar id={p.id} face={p.face} className="size-full" />
+                        {emoji && (
+                          <span className="absolute -right-1 -bottom-1 flex size-[42%] items-center justify-center rounded-full bg-background text-[min(3.2vw,15px)] leading-none shadow ring-1 ring-ink/10">
+                            {emoji}
+                          </span>
+                        )}
+                      </>
+                    ) : emoji ? (
                       <span className="text-[min(5.5vw,26px)] leading-none drop-shadow-sm">{emoji}</span>
                     ) : (
                       <span className="font-heading text-[min(5vw,22px)] font-semibold text-white">{p.nickname.charAt(0).toUpperCase()}</span>

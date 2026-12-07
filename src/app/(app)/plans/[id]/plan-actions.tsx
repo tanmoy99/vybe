@@ -5,8 +5,7 @@ import { useState, useTransition } from "react";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
-import { hueFor } from "@/lib/person-hue";
+import { PersonAvatar, type Face } from "@/components/vybe/person-avatar";
 import type { PlanPerson } from "@/lib/plans";
 import { cancelPlanAction, leavePlanAction, requestToJoinAction, respondAction, type Result } from "../actions";
 
@@ -105,7 +104,17 @@ export function HostControls({ planId }: { planId: string }) {
   );
 }
 
-export function RequestList({ planId, requests, full }: { planId: string; requests: PlanPerson[]; full: boolean }) {
+export function RequestList({
+  planId,
+  requests,
+  faces,
+  full,
+}: {
+  planId: string;
+  requests: PlanPerson[];
+  faces: Record<string, Face>;
+  full: boolean;
+}) {
   const { run, pending, errorEl } = useAction();
   return (
     <section aria-labelledby="requests-h" className="glass rounded-3xl p-6">
@@ -118,7 +127,7 @@ export function RequestList({ planId, requests, full }: { planId: string; reques
         <ul className="mt-4 space-y-4">
           {requests.map((r) => (
             <li key={r.userId} className="flex items-start gap-3">
-              <AvatarOrb hue={hueFor(r.userId)} className="size-10 shrink-0" />
+              <PersonAvatar id={r.userId} face={faces[r.userId]} className="size-10" />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{r.nickname}</p>
                 {r.note && <p className="mt-0.5 text-sm text-muted-foreground">&ldquo;{r.note}&rdquo;</p>}

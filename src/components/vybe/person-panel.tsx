@@ -1,10 +1,44 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Languages, MapPin, MessageCircleHeart, Sparkles } from "lucide-react";
+import { viewablePhotosAction } from "@/app/(app)/me/look-actions";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
+import { PersonAvatar, type Face } from "@/components/vybe/person-avatar";
 import { CONNECTION_KIND_LABEL, TIER_LABEL, WAVELENGTH_LABEL } from "@/lib/matching/explain";
-import { hueFor } from "@/lib/person-hue";
+
+type Photo = Awaited<ReturnType<typeof viewablePhotosAction>>[number];
+
+/** Photos this person shares with you, loaded when their panel opens. Renders nothing if none. */
+function PhotoStrip({ personId, nickname }: { personId: string; nickname: string }) {
+  const [photos, setPhotos] = useState<Photo[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    viewablePhotosAction(personId).then((p) => live && setPhotos(p), () => live && setPhotos([]));
+    return () => {
+      live = false;
+    };
+  }, [personId]);
+
+  if (photos === null) return <div className="mt-4 h-40 animate-pulse rounded-2xl bg-ink/5" aria-label="Loading photos" />;
+  if (photos.length === 0) return null;
+  return (
+    <ul className="-mx-5 mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-1 sm:-mx-7 sm:px-7" aria-label={`${nickname}'s photos`}>
+      {photos.map((p, i) => (
+        <li key={p.id} className="shrink-0 snap-start">
+          {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage */}
+          <img
+            src={p.url}
+            alt={`${nickname}, photo ${i + 1} of ${photos.length}`}
+            className="h-52 w-auto max-w-[70vw] rounded-2xl object-cover"
+            style={p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : undefined}
+            loading="lazy"
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export type PanelPerson = {
   id: string;
@@ -20,6 +54,7 @@ export type PanelPerson = {
   highlights: { name: string; world: string }[];
   reasons: string[];
   spark: string;
+  face: Face | null;
 };
 
 /** Floating profile panel: world before face. Actions (connect, block, report) are passed in. */
@@ -47,7 +82,7 @@ export function PersonPanel({
           <div className="px-5 sm:px-7">
             <SheetHeader className="px-0">
               <div className="flex items-center gap-4">
-                <AvatarOrb hue={hueFor(person.id)} className="size-16" />
+                <PersonAvatar id={person.id} face={person.face} className="size-16" />
                 <div className="min-w-0 text-left">
                   <SheetTitle className="font-heading text-2xl">{person.nickname}</SheetTitle>
                   <SheetDescription className="flex flex-wrap items-center gap-x-2 text-sm">
@@ -67,6 +102,8 @@ export function PersonPanel({
             <p className="mt-2 inline-flex rounded-full bg-violet/15 px-3 py-1 text-xs font-medium text-violet">
               {WAVELENGTH_LABEL[person.wavelength]}
             </p>
+
+            <PhotoStrip key={person.id} personId={person.id} nickname={person.nickname} />
 
             {person.reasons.length > 0 && (
               <section aria-label="Why you might click" className="mt-4 space-y-2">

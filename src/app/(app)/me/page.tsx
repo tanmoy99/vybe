@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, EyeOff, Lock, LogOut, Pencil } from "lucide-react";
+import { Camera, ChevronRight, EyeOff, Lock, LogOut, Pencil } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
 import { DnaWave } from "@/components/vybe/dna-wave";
+import { PersonAvatar } from "@/components/vybe/person-avatar";
 import { ThemeToggle } from "@/components/vybe/theme";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
+import { getFace } from "@/lib/faces";
 import { HUE_DOT } from "@/lib/hue";
 import { getMyDna } from "@/lib/interests";
 
@@ -22,6 +23,7 @@ export default function MyVybePage() {
 }
 
 const MORE_LINKS = [
+  { href: "/me/photos", label: "Photos & avatar", description: "Add photos, choose who sees them, or build a look-alike avatar." },
   { href: "/plans?view=mine", label: "My plans", description: "Plans you're hosting, in, or waiting to hear back on." },
   { href: "/me/interests", label: "Edit my interests", description: "Add, remove or hide anything in your VYBE DNA." },
   { href: "/me/privacy", label: "Privacy controls", description: "Home area, discovery radius, pause and visibility." },
@@ -30,13 +32,18 @@ const MORE_LINKS = [
 
 async function MyVybe() {
   const profile = await requireOnboardedProfile();
-  const dna = await getMyDna(profile.id);
+  const [dna, face] = await Promise.all([getMyDna(profile.id), getFace(profile.id)]);
   const total = dna.reduce((n, s) => n + s.items.length, 0);
 
   return (
     <div className="space-y-10">
       <header className="flex items-center gap-4">
-        <AvatarOrb hue="violet" className="size-16" />
+        <Link href="/me/photos" className="group relative shrink-0 rounded-full" aria-label="Change your picture">
+          <PersonAvatar id={profile.id} face={face} className="size-20 ring-2 ring-ink/5" />
+          <span className="absolute -right-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full border-2 border-background bg-violet text-white shadow transition-transform group-hover:scale-110">
+            <Camera className="size-3.5" aria-hidden="true" />
+          </span>
+        </Link>
         <div>
           <p className="text-sm font-medium tracking-[0.2em] text-violet uppercase">My VYBE</p>
           <h1 className="text-3xl font-semibold sm:text-4xl">{profile.nickname}</h1>

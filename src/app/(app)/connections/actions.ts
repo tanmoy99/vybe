@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
+import { GOOGLE_MAPS_LINK } from "@/lib/places";
+import type { Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionResult = { ok: boolean; message: string; conversationId?: string };
@@ -121,6 +123,60 @@ export async function sendMessageAction(conversationId: string, body: string): P
     .select("id")
     .single();
   if (error) {
+    if (/RATE_LIMITED/.test(error.message)) return { ok: false, message: "Slow down a little. Try again in a minute." };
+    return { ok: false, message: "This conversation is closed." };
+  }
+  return { ok: true, message: "", id: data.id };
+}
+
+const imageAttachment = z.object({
+  path: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/),
+  width: z.number().int().min(1).max(5000),
+  height: z.number().int().min(1).max(5000),
+});
+const placeAttachment = z.object({
+  name: z.string().trim().min(1).max(120),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
+  url: z.string().max(500).regex(GOOGLE_MAPS_LINK).optional(),
+});
+
+/**
+ * Sends a photo (already uploaded to chat-media/<conversation>/…) or a place.
+ * The body doubles as the preview text in notifications and the chat list.
+ */
+export async function sendAttachmentAction(
+  conversationId: string,
+  kind: "image" | "location",
+  attachment: unknown,
+  caption = "",
+): Promise<ActionResult & { id?: string }> {
+  const profile = await requireOnboardedProfile();
+  if (!uuid.safeParse(conversationId).success) return { ok: false, message: "Invalid conversation." };
+  const text = caption.trim().slice(0, 500);
+
+  let body: string;
+  let clean: Record<string, unknown>;
+  if (kind === "image") {
+    const parsed = imageAttachment.safeParse(attachment);
+    if (!parsed.success || !parsed.data.path.startsWith(`${conversationId}/`)) return { ok: false, message: "That photo couldn't be sent." };
+    clean = parsed.data;
+    body = text || "📷 Photo";
+  } else {
+    const parsed = placeAttachment.safeParse(attachment);
+    if (!parsed.success) return { ok: false, message: "That place couldn't be sent." };
+    clean = Object.fromEntries(Object.entries(parsed.data).filter(([, v]) => v !== undefined));
+    body = `📍 ${parsed.data.name}`;
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("messages")
+    .insert({ conversation_id: conversationId, sender_id: profile.id, body, kind, attachment: clean as Json })
+    .select("id")
+    .single();
+  if (error) {
+    if (kind === "image") await supabase.storage.from("chat-media").remove([(clean as { path: string }).path]);
     if (/RATE_LIMITED/.test(error.message)) return { ok: false, message: "Slow down a little. Try again in a minute." };
     return { ok: false, message: "This conversation is closed." };
   }

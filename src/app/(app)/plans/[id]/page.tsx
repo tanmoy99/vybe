@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CalendarDays, Crown, MapPin, Sparkles, Users } from "lucide-react";
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
+import { PersonAvatar } from "@/components/vybe/person-avatar";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
-import { hueFor } from "@/lib/person-hue";
+import { getFaces } from "@/lib/faces";
 import { planKind } from "@/lib/plan-kinds";
 import { getPlan, getPlanMessages, getPlanPeople } from "@/lib/plans";
 import { formatPlanTime } from "../plan-card";
@@ -36,6 +36,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
 
   const inCrew = plan.myStatus === "in";
   const [people, messages] = inCrew ? await Promise.all([getPlanPeople(id), getPlanMessages(id)]) : [[], []];
+  const faces = await getFaces(people.map((p) => p.userId));
   const crew = people.filter((p) => p.status === "in");
   const requests = people.filter((p) => p.status === "requested");
   const kind = planKind(plan.kind);
@@ -96,7 +97,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           )}
         </article>
 
-        {plan.isHost && !plan.cancelled && <RequestList planId={plan.id} requests={requests} full={plan.crewCount >= plan.crewSize} />}
+        {plan.isHost && !plan.cancelled && <RequestList planId={plan.id} requests={requests} faces={faces} full={plan.crewCount >= plan.crewSize} />}
 
         {inCrew && (
           <section aria-labelledby="crew-h" className="glass rounded-3xl p-6">
@@ -106,7 +107,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
             <ul className="mt-4 space-y-3">
               {crew.map((p) => (
                 <li key={p.userId} className="flex items-center gap-3">
-                  <AvatarOrb hue={hueFor(p.userId)} className="size-9" />
+                  <PersonAvatar id={p.userId} face={faces[p.userId]} className="size-9" />
                   <span>
                     {p.userId === profile.id ? "You" : p.nickname}
                     {p.isHost && <Crown className="ml-1.5 inline size-3.5 text-violet" aria-label="Host" />}

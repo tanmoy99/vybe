@@ -6,11 +6,11 @@ import { loadCandidatesAction } from "@/app/(app)/radar/actions";
 import { Button } from "@/components/ui/button";
 import { AvatarOrb } from "@/components/vybe/avatar-orb";
 import { PersonActions } from "@/components/vybe/person-actions";
+import { PersonAvatar, type Face } from "@/components/vybe/person-avatar";
 import { PersonPanel } from "@/components/vybe/person-panel";
 import { RadarOrbit } from "@/components/vybe/radar-orbit";
 import type { Candidate, DiscoveryMode } from "@/lib/discovery";
 import { TIER_LABEL, WAVELENGTH_LABEL } from "@/lib/matching/explain";
-import { hueFor } from "@/lib/person-hue";
 import { cn } from "@/lib/utils";
 
 const MODES: { value: DiscoveryMode; label: string; hint: string }[] = [
@@ -43,10 +43,13 @@ export function DiscoveryExplorer({
   initial,
   category = null,
   showModes = true,
+  me,
 }: {
   initial: Candidate[];
   category?: string | null;
   showModes?: boolean;
+  /** The viewer, drawn in the middle of the orbit. */
+  me?: { id: string; face: Face | null };
 }) {
   const [mode, setMode] = useState<DiscoveryMode>("all");
   const view = useSyncExternalStore(subscribeView, readView, () => "orbit" as const);
@@ -141,7 +144,22 @@ export function DiscoveryExplorer({
             </p>
           </div>
         ) : view === "orbit" ? (
-          <RadarOrbit people={people} onSelect={setSelectedId} center={<div className="relative"><AvatarOrb hue="violet" className="size-full drop-shadow-[0_0_18px_rgb(157_120_245_/_0.55)]" /><span className="absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-full bg-violet px-2 py-0.5 text-[10px] font-semibold text-white">You</span></div>} />
+          <RadarOrbit
+            people={people}
+            onSelect={setSelectedId}
+            center={
+              <div className="relative">
+                {me ? (
+                  <PersonAvatar id={me.id} face={me.face} className="size-full rounded-full ring-4 ring-violet/40 drop-shadow-[0_0_18px_rgb(157_120_245_/_0.55)]" />
+                ) : (
+                  <AvatarOrb hue="violet" className="size-full drop-shadow-[0_0_18px_rgb(157_120_245_/_0.55)]" />
+                )}
+                <span className="absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-full bg-violet px-2 py-0.5 text-[10px] font-semibold text-white">
+                  You
+                </span>
+              </div>
+            }
+          />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {people.map((p) => (
@@ -151,7 +169,7 @@ export function DiscoveryExplorer({
                   onClick={() => setSelectedId(p.id)}
                   className="glass flex w-full items-start gap-4 rounded-2xl p-4 text-left transition-colors hover:border-violet/40"
                 >
-                  <AvatarOrb hue={hueFor(p.id)} className="size-12 shrink-0" />
+                  <PersonAvatar id={p.id} face={p.face} className="size-12" />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-heading font-semibold">{p.nickname}</span>

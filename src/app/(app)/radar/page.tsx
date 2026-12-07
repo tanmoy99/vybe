@@ -8,6 +8,7 @@ import { DiscoveryExplorer } from "@/components/vybe/discovery-explorer";
 import { SuburbPicker } from "@/components/vybe/suburb-picker";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
 import { discover, getReadiness, RateLimitedError } from "@/lib/discovery";
+import { getFace } from "@/lib/faces";
 import { MIN_INTERESTS_FOR_DISCOVERY } from "@/lib/validation/interests";
 
 export const metadata: Metadata = { title: "Radar" };
@@ -106,11 +107,13 @@ async function Radar() {
 
   let initial: Awaited<ReturnType<typeof discover>> = [];
   let error: string | null = null;
+  const myFace = getFace(profile.id);
   try {
     initial = await discover(profile.id, { mode: "all" });
   } catch (e) {
     error = e instanceof RateLimitedError ? e.message : "Couldn't load people right now.";
   }
+  const me = { id: profile.id, face: await myFace };
 
   return (
     <div className="mt-8">
@@ -119,7 +122,7 @@ async function Radar() {
           {error}
         </p>
       ) : (
-        <DiscoveryExplorer initial={initial} />
+        <DiscoveryExplorer initial={initial} me={me} />
       )}
     </div>
   );

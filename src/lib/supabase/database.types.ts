@@ -782,28 +782,34 @@ export type Database = {
       }
       messages: {
         Row: {
+          attachment: Json | null
           body: string
           conversation_id: string
           created_at: string
           hidden_at: string | null
           id: string
+          kind: string
           sender_id: string
         }
         ComputedFields: never
         Insert: {
+          attachment?: Json | null
           body: string
           conversation_id: string
           created_at?: string
           hidden_at?: string | null
           id?: string
+          kind?: string
           sender_id: string
         }
         Update: {
+          attachment?: Json | null
           body?: string
           conversation_id?: string
           created_at?: string
           hidden_at?: string | null
           id?: string
+          kind?: string
           sender_id?: string
         }
         Relationships: [
@@ -1181,6 +1187,48 @@ export type Database = {
           },
         ]
       }
+      profile_photos: {
+        Row: {
+          created_at: string
+          height: number | null
+          id: string
+          path: string
+          position: number
+          user_id: string
+          visibility: string
+          width: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          height?: number | null
+          id?: string
+          path: string
+          position?: number
+          user_id: string
+          visibility?: string
+          width?: number | null
+        }
+        Update: {
+          created_at?: string
+          height?: number | null
+          id?: string
+          path?: string
+          position?: number
+          user_id?: string
+          visibility?: string
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_photos_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_preferences: {
         Row: {
           age_max: number
@@ -1254,6 +1302,7 @@ export type Database = {
         Row: {
           account_status: Database["public"]["Enums"]["account_status"]
           adult_attested_at: string
+          avatar: Json | null
           created_at: string
           date_of_birth: string
           gender: Database["public"]["Enums"]["gender"] | null
@@ -1262,6 +1311,7 @@ export type Database = {
           nickname: string | null
           onboarding_completed_at: string | null
           onboarding_step: number
+          profile_photo_id: string | null
           terms_accepted_at: string
           updated_at: string
         }
@@ -1269,6 +1319,7 @@ export type Database = {
         Insert: {
           account_status?: Database["public"]["Enums"]["account_status"]
           adult_attested_at: string
+          avatar?: Json | null
           created_at?: string
           date_of_birth: string
           gender?: Database["public"]["Enums"]["gender"] | null
@@ -1277,12 +1328,14 @@ export type Database = {
           nickname?: string | null
           onboarding_completed_at?: string | null
           onboarding_step?: number
+          profile_photo_id?: string | null
           terms_accepted_at: string
           updated_at?: string
         }
         Update: {
           account_status?: Database["public"]["Enums"]["account_status"]
           adult_attested_at?: string
+          avatar?: Json | null
           created_at?: string
           date_of_birth?: string
           gender?: Database["public"]["Enums"]["gender"] | null
@@ -1291,10 +1344,19 @@ export type Database = {
           nickname?: string | null
           onboarding_completed_at?: string | null
           onboarding_step?: number
+          profile_photo_id?: string | null
           terms_accepted_at?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_profile_photo_id_fkey"
+            columns: ["profile_photo_id"]
+            isOneToOne: false
+            referencedRelation: "profile_photos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reactions: {
         Row: {
@@ -1763,12 +1825,23 @@ export type Database = {
         }[]
       }
       add_comment: { Args: { p_body: string; p_post: string }; Returns: string }
+      add_profile_photo: {
+        Args: {
+          p_height: number
+          p_path: string
+          p_visibility: string
+          p_width: number
+        }
+        Returns: string
+      }
       age_in_years: { Args: { dob: string }; Returns: number }
       am_i_plan_crew: { Args: { p_plan: string }; Returns: boolean }
+      are_matched: { Args: { a: string; b: string }; Returns: boolean }
       block_user: { Args: { p_user: string }; Returns: undefined }
       can_i_message: { Args: { conv: string }; Returns: boolean }
       can_message: { Args: { conv: string; uid: string }; Returns: boolean }
       can_moderate: { Args: { p_community: string }; Returns: boolean }
+      can_view_photo: { Args: { owner: string; vis: string }; Returns: boolean }
       cancel_event: { Args: { p_event: string }; Returns: undefined }
       cancel_plan: { Args: { p_plan: string }; Returns: undefined }
       cancel_rsvp: { Args: { p_event: string }; Returns: undefined }
@@ -1840,6 +1913,7 @@ export type Database = {
       }
       delete_my_comment: { Args: { p_comment: string }; Returns: undefined }
       delete_my_post: { Args: { p_post: string }; Returns: undefined }
+      delete_profile_photo: { Args: { p_photo: string }; Returns: string }
       discover_candidates: {
         Args: {
           p_category?: string
@@ -1865,6 +1939,14 @@ export type Database = {
           shared_languages: string[]
           social_energy: Database["public"]["Enums"]["social_energy"]
           wavelength: number
+        }[]
+      }
+      faces: {
+        Args: { p_ids: string[] }
+        Returns: {
+          avatar: Json
+          person_id: string
+          photo_path: string
         }[]
       }
       has_role: {
@@ -2026,6 +2108,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      safe_uuid: { Args: { t: string }; Returns: string }
+      save_my_avatar: { Args: { p_avatar: Json }; Returns: undefined }
       send_connection_request: {
         Args: { p_kind?: string; p_note?: string; p_recipient: string }
         Returns: string
@@ -2047,6 +2131,11 @@ export type Database = {
         Args: { langs: Json; multilingual: boolean }
         Returns: undefined
       }
+      set_profile_photo_visibility: {
+        Args: { p_photo: string; p_visibility: string }
+        Returns: undefined
+      }
+      set_profile_picture: { Args: { p_photo: string }; Returns: undefined }
       suggest_suburb: {
         Args: { lat: number; lon: number }
         Returns: {
@@ -2079,6 +2168,10 @@ export type Database = {
           starts_at: string
           title: string
         }[]
+      }
+      valid_message_attachment: {
+        Args: { a: Json; conv: string; p_kind: string }
+        Returns: boolean
       }
       vote_poll: {
         Args: { p_option: string; p_post: string }

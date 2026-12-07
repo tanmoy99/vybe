@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
+import { imagePath } from "@/lib/chat-attachments";
+import { getFace } from "@/lib/faces";
 import { createClient } from "@/lib/supabase/server";
 import { Chat } from "./chat";
 
@@ -25,19 +27,28 @@ async function ChatLoader({ params }: { params: Promise<{ id: string }> }) {
   const peer = peers?.[0];
   if (!peer) notFound();
 
-  const { data: messages } = await supabase
-    .from("messages")
-    .select("id, sender_id, body, created_at")
-    .eq("conversation_id", id)
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const [{ data: messages }, face] = await Promise.all([
+    supabase
+      .from("messages")
+      .select("id, sender_id, body, created_at, kind, attachment")
+      .eq("conversation_id", id)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    getFace(peer.person_id),
+  ]);
+  const rows = (messages ?? []).reverse();
+
+  // Photos live in private storage: sign them for this viewer (RLS checks membership).
+  const paths = rows.flatMap((m) => (m.kind === "image" ? [imagePath(m.attachment)] : [])).filter((p): p is string => Boolean(p));
+  const { data: signed } = paths.length ? await supabase.storage.from("chat-media").createSignedUrls(paths, 3600) : { data: [] };
+  const urls = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
 
   return (
     <Chat
       conversationId={id}
       me={profile.id}
-      peer={{ id: peer.person_id, nickname: peer.nickname, kind: peer.match_kind, canMessage: peer.can_message }}
-      initialMessages={(messages ?? []).reverse()}
+      peer={{ id: peer.person_id, nickname: peer.nickname, kind: peer.match_kind, canMessage: peer.can_message, face }}
+      initialMessages={rows.map((m) => ({ ...m, imageUrl: m.kind === "image" ? (urls.get(imagePath(m.attachment) ?? "") ?? null) : null }))}
     />
   );
 }

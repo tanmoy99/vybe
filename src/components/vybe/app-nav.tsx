@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CalendarPlus, Compass, House, MessageCircle, MessagesSquare, Plus, Sparkles, UserRound } from "lucide-react";
+import { CalendarPlus, Camera, Compass, House, MessageCircle, MessagesSquare, Plus, Sparkles, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +28,7 @@ const never: IsActive = () => false;
 const CREATE_OPTIONS = [
   { href: "/plans/new", icon: CalendarPlus, title: "Start a plan", body: "Road trip, hike, game night, food crawl… find your crew." },
   { href: "/worlds#communities", icon: MessagesSquare, title: "Post in a community", body: "Ask a question, share a story or start a poll." },
+  { href: "/me/photos", icon: Camera, title: "Add photos or your avatar", body: "Show people who you are. You choose who sees each photo." },
   { href: "/me/interests", icon: Sparkles, title: "Add to your VYBE", body: "More interests means better people and plans for you." },
 ];
 

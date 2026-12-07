@@ -10,15 +10,23 @@ function supabaseOrigins() {
   return `${protocol}//${host} ${ws}//${host}`;
 }
 
+/** Photos are served from Supabase Storage via short-lived signed links. */
+function supabaseHttpOrigin() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return url ? new URL(url).origin : "";
+}
+
 // Inline scripts are needed without nonces; move to nonce-based CSP via proxy
 // once third-party scripts are settled.
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob: ${supabaseHttpOrigin()}`,
   "font-src 'self'",
   `connect-src 'self' ${supabaseOrigins()}`,
+  // Map previews for places shared in chat (keyless Google Maps embed).
+  "frame-src https://www.google.com https://maps.google.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

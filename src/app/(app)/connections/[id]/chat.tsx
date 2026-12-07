@@ -7,14 +7,17 @@ import { ArrowLeft, Flag, LoaderCircle, MoreVertical, SendHorizontal } from "luc
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
+import { PersonAvatar, type Face } from "@/components/vybe/person-avatar";
 import { ReportDialog } from "@/components/vybe/report-dialog";
-import { hueFor } from "@/lib/person-hue";
+import { imagePath, type ChatMessage } from "@/lib/chat-attachments";
+import { ImagePrepError, prepareImage } from "@/lib/image-prep";
+import { toPlace, type SharedPlace } from "@/lib/places";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { blockAction, markReadAction, sendMessageAction, unmatchAction } from "../actions";
+import { blockAction, markReadAction, sendAttachmentAction, sendMessageAction, unmatchAction } from "../actions";
+import { AttachMenu, PhotoBubble, PlaceCard } from "./attachments";
 
-type Message = { id: string; sender_id: string; body: string; created_at: string };
+type Message = ChatMessage & { sending?: boolean };
 
 export function Chat({
   conversationId,
@@ -24,7 +27,7 @@ export function Chat({
 }: {
   conversationId: string;
   me: string;
-  peer: { id: string; nickname: string; kind: string; canMessage: boolean };
+  peer: { id: string; nickname: string; kind: string; canMessage: boolean; face: Face | null };
   initialMessages: Message[];
 }) {
   const router = useRouter();
@@ -51,8 +54,13 @@ export function Chat({
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${conversationId}` },
-          (payload) => {
+          async (payload) => {
             const m = payload.new as Message;
+            if (m.kind === "image") {
+              // Sign the photo for this viewer; Storage RLS checks they're in the conversation.
+              const path = imagePath(m.attachment);
+              if (path) m.imageUrl = (await supabase.storage.from("chat-media").createSignedUrl(path, 3600)).data?.signedUrl ?? null;
+            }
             setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
             if (m.sender_id !== me) void markReadAction(conversationId);
           },
@@ -85,7 +93,58 @@ export function Chat({
       setDraft("");
       if (res.id) {
         setMessages((prev) =>
-          prev.some((x) => x.id === res.id) ? prev : [...prev, { id: res.id!, sender_id: me, body, created_at: new Date().toISOString() }],
+          prev.some((x) => x.id === res.id)
+            ? prev
+            : [...prev, { id: res.id!, sender_id: me, body, created_at: new Date().toISOString(), kind: "text", attachment: null }],
+        );
+      }
+    });
+  }
+
+  function failed(message: string) {
+    setError(message);
+    if (/closed/.test(message)) setClosed(true);
+  }
+
+  async function sendPhoto(file: File) {
+    const tempId = `temp-${crypto.randomUUID()}`;
+    let localUrl: string | null = null;
+    try {
+      const { blob, width, height } = await prepareImage(file);
+      localUrl = URL.createObjectURL(blob);
+      const attachment = { path: `${conversationId}/${crypto.randomUUID()}.jpg`, width, height };
+      // Show it straight away while it uploads.
+      setMessages((prev) => [
+        ...prev,
+        { id: tempId, sender_id: me, body: "📷 Photo", created_at: new Date().toISOString(), kind: "image", attachment, imageUrl: localUrl, sending: true },
+      ]);
+      const supabase = createClient();
+      const up = await supabase.storage.from("chat-media").upload(attachment.path, blob, { contentType: "image/jpeg", upsert: false });
+      if (up.error) throw new ImagePrepError("The photo didn't upload. Check your connection and try again.");
+      const res = await sendAttachmentAction(conversationId, "image", attachment);
+      if (!res.ok || !res.id) throw new ImagePrepError(res.message);
+      setError(null);
+      setMessages((prev) => {
+        const withoutTemp = prev.filter((x) => x.id !== tempId);
+        if (withoutTemp.some((x) => x.id === res.id)) return withoutTemp; // realtime got there first
+        return [...withoutTemp, { id: res.id!, sender_id: me, body: "📷 Photo", created_at: new Date().toISOString(), kind: "image", attachment, imageUrl: localUrl }];
+      });
+    } catch (e) {
+      setMessages((prev) => prev.filter((x) => x.id !== tempId));
+      failed(e instanceof ImagePrepError ? e.message : "That photo couldn't be sent.");
+    }
+  }
+
+  function sendPlace(place: SharedPlace) {
+    start(async () => {
+      const res = await sendAttachmentAction(conversationId, "location", place);
+      if (!res.ok) return failed(res.message);
+      setError(null);
+      if (res.id) {
+        setMessages((prev) =>
+          prev.some((x) => x.id === res.id)
+            ? prev
+            : [...prev, { id: res.id!, sender_id: me, body: `📍 ${place.name}`, created_at: new Date().toISOString(), kind: "location", attachment: place }],
         );
       }
     });
@@ -99,7 +158,7 @@ export function Chat({
             <ArrowLeft aria-hidden="true" />
           </Link>
         </Button>
-        <AvatarOrb hue={hueFor(peer.id)} className="size-10" />
+        <PersonAvatar id={peer.id} face={peer.face} className="size-10" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-heading text-lg font-semibold">{peer.nickname}</h1>
           <p className="text-xs text-muted-foreground">{peer.kind === "dating" ? "Dating match" : "Friendship match"}</p>
@@ -172,17 +231,23 @@ export function Chat({
                   }
                 />
               )}
-              <p
-                className={cn(
-                  "max-w-[80%] rounded-2xl px-4 py-2 break-words whitespace-pre-wrap",
-                  mine ? "rounded-br-md bg-violet text-primary-foreground" : "rounded-bl-md bg-surface-2",
-                )}
-              >
-                {m.body}
-                <span className="sr-only">
-                  {mine ? " (you)" : ` (${peer.nickname})`}, {new Date(m.created_at).toLocaleTimeString()}
-                </span>
-              </p>
+              {m.kind === "image" ? (
+                <PhotoBubble url={m.imageUrl ?? null} attachment={m.attachment} caption={m.body} mine={mine} sending={m.sending} />
+              ) : m.kind === "location" && toPlace(m.attachment) ? (
+                <PlaceCard place={toPlace(m.attachment)!} mine={mine} />
+              ) : (
+                <p
+                  className={cn(
+                    "max-w-[80%] rounded-2xl px-4 py-2 break-words whitespace-pre-wrap",
+                    mine ? "rounded-br-md bg-violet text-primary-foreground" : "rounded-bl-md bg-surface-2",
+                  )}
+                >
+                  {m.body}
+                  <span className="sr-only">
+                    {mine ? " (you)" : ` (${peer.nickname})`}, {new Date(m.created_at).toLocaleTimeString()}
+                  </span>
+                </p>
+              )}
             </div>
           );
         })}
@@ -199,6 +264,7 @@ export function Chat({
             send();
           }}
         >
+          <AttachMenu disabled={pending} onPhoto={(f) => void sendPhoto(f)} onPlace={sendPlace} />
           <label htmlFor="message" className="sr-only">
             Message
           </label>

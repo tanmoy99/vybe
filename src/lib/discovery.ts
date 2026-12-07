@@ -1,4 +1,6 @@
 import "server-only";
+import type { Face } from "@/components/vybe/person-avatar";
+import { getFaces } from "@/lib/faces";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { conversationSpark, explainMatch, type SharedItem, type ViewerStyle } from "@/lib/matching/explain";
@@ -23,6 +25,8 @@ export type Candidate = {
   highlights: { name: string; world: string }[];
   reasons: string[];
   spark: string;
+  /** Photo (if they share it with you) or avatar. */
+  face: Face | null;
 };
 
 export type Readiness = {
@@ -76,10 +80,12 @@ export async function discover(
     if (/RATE_LIMITED/.test(error.message)) throw new RateLimitedError("You're exploring very fast. Take a breather and try again soon.");
     throw new Error("Couldn't load discovery.");
   }
-  return (data ?? []).map((r) => toCandidate(r, style));
+  const rows = data ?? [];
+  const faces = await getFaces(rows.map((r) => r.candidate_id));
+  return rows.map((r) => ({ ...toCandidate(r, style), face: faces[r.candidate_id] ?? null }));
 }
 
-function toCandidate(r: Row, style: ViewerStyle): Candidate {
+function toCandidate(r: Row, style: ViewerStyle): Omit<Candidate, "face"> {
   const shared = (r.shared as SharedItem[] | null) ?? [];
   return {
     id: r.candidate_id,

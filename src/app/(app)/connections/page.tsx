@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PersonAvatar } from "@/components/vybe/person-avatar";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
+import { getFaces } from "@/lib/faces";
 import { createClient } from "@/lib/supabase/server";
 import { RequestCard } from "./request-card";
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
-import { hueFor } from "@/lib/person-hue";
 
 export const metadata: Metadata = { title: "Connections" };
 
@@ -36,6 +36,7 @@ async function Connections() {
   const { data, error } = await supabase.rpc("my_connections");
   if (error) throw new Error("Couldn't load connections.");
   const rows = data ?? [];
+  const faces = await getFaces(rows.map((r) => r.person_id));
   const incoming = rows.filter((r) => r.kind === "incoming");
   const outgoing = rows.filter((r) => r.kind === "outgoing");
   const matches = rows
@@ -56,6 +57,7 @@ async function Connections() {
                   direction="incoming"
                   requestId={r.request_id!}
                   personId={r.person_id}
+                  face={faces[r.person_id] ?? null}
                   nickname={r.nickname}
                   kind={r.connection_type}
                   note={r.note}
@@ -83,7 +85,7 @@ async function Connections() {
             {matches.map((m) => (
               <li key={m.conversation_id}>
                 <Link href={`/connections/${m.conversation_id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-ink/[0.03]">
-                  <AvatarOrb hue={hueFor(m.person_id)} className="size-12 shrink-0" />
+                  <PersonAvatar id={m.person_id} face={faces[m.person_id]} className="size-12" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="font-heading font-semibold">{m.nickname}</span>
@@ -118,6 +120,7 @@ async function Connections() {
                   direction="outgoing"
                   requestId={r.request_id!}
                   personId={r.person_id}
+                  face={faces[r.person_id] ?? null}
                   nickname={r.nickname}
                   kind={r.connection_type}
                   note={r.note}

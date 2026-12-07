@@ -3,15 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
+import { PersonAvatar, type Face } from "@/components/vybe/person-avatar";
 import { ReportDialog } from "@/components/vybe/report-dialog";
-import { hueFor } from "@/lib/person-hue";
 import { blockAction, respondToRequestAction, withdrawRequestAction } from "./actions";
 
 export function RequestCard({
   direction,
   requestId,
   personId,
+  face,
   nickname,
   kind,
   note,
@@ -19,6 +19,7 @@ export function RequestCard({
   direction: "incoming" | "outgoing";
   requestId: string;
   personId: string;
+  face: Face | null;
   nickname: string;
   kind: string;
   note: string | null;
@@ -30,7 +31,7 @@ export function RequestCard({
   return (
     <div className="glass rounded-2xl p-4">
       <div className="flex items-center gap-3">
-        <AvatarOrb hue={hueFor(personId)} className="size-11" />
+        <PersonAvatar id={personId} face={face} className="size-11" />
         <div>
           <p className="font-heading font-semibold">{nickname}</p>
           <p className="text-xs text-muted-foreground">{kind === "dating" ? "Dating" : "Friendship"} request</p>

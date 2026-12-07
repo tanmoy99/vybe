@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "My interests" };
 
 export default function InterestsIndexPage() {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-white/5" aria-label="Loading" />}>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading" />}>
       <InterestsIndex />
     </Suspense>
   );
@@ -36,7 +36,7 @@ async function InterestsIndex() {
       </p>
       <p
         role="status"
-        className="mt-5 inline-flex rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm"
+        className="mt-5 inline-flex rounded-full border border-ink/10 bg-ink/5 px-3 py-1.5 text-sm"
       >
         {remaining > 0
           ? `${total} chosen · add ${remaining} more to appear in discovery`

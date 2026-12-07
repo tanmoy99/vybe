@@ -11,7 +11,7 @@ const TABS = [
 /** Segmented switcher shared by the three Discover screens. */
 export function DiscoverTabs({ active }: { active: (typeof TABS)[number]["key"] }) {
   return (
-    <nav aria-label="Discover" className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1">
+    <nav aria-label="Discover" className="mb-6 grid grid-cols-3 gap-1 rounded-2xl border border-ink/10 bg-ink/[0.03] p-1">
       {TABS.map(({ key, href, label, icon: Icon }) => (
         <Link
           key={key}

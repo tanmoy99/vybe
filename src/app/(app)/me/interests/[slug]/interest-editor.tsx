@@ -82,7 +82,7 @@ export function InterestEditor({
       </p>
 
       {subcategories.map((sub) => (
-        <fieldset key={sub.id} className="rounded-3xl border border-white/8 bg-white/[0.02] p-5">
+        <fieldset key={sub.id} className="rounded-3xl border border-ink/8 bg-ink/[0.02] p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <legend className="font-heading text-lg font-semibold">{sub.name}</legend>
@@ -92,7 +92,7 @@ export function InterestEditor({
               <span className="sr-only">Visibility for {sub.name}</span>
               <select
                 value={visibility[sub.id]}
-                onChange={(e) => setVisibility((v) => ({ ...v, [sub.id]: e.currentTarget.value }))}
+                onChange={(e) => { const value = e.currentTarget.value; setVisibility((v) => ({ ...v, [sub.id]: value })); }}
                 className="h-9 rounded-lg border border-input bg-surface px-2 text-xs text-foreground"
               >
                 {Object.entries(VISIBILITY_LABELS).map(([value, label]) => (
@@ -115,7 +115,7 @@ export function InterestEditor({
                 rows={2}
                 value={details[sub.id] ?? ""}
                 placeholder={sub.prompt ?? undefined}
-                onChange={(e) => setDetails((d) => ({ ...d, [sub.id]: e.currentTarget.value }))}
+                onChange={(e) => { const value = e.currentTarget.value; setDetails((d) => ({ ...d, [sub.id]: value })); }}
                 className="rounded-xl text-base"
               />
               <p className="text-right text-xs text-muted-foreground">{(details[sub.id] ?? "").length}/280</p>
@@ -135,7 +135,7 @@ export function InterestEditor({
                       role={sub.kind === "single" ? "radio" : undefined}
                       aria-checked={sub.kind === "single" ? Boolean(level) : undefined}
                       className={cn(
-                        "flex min-h-11 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.03] px-4 text-sm transition-colors hover:border-white/30",
+                        "flex min-h-11 items-center gap-1.5 rounded-full border border-ink/12 bg-ink/[0.03] px-4 text-sm transition-colors hover:border-ink/30",
                         level && SELECTED[hue],
                       )}
                     >
@@ -152,7 +152,7 @@ export function InterestEditor({
 
       <div className="sticky bottom-20 z-10 space-y-3 md:bottom-4">
         <FormAlert state={state} />
-        <SubmitButton size="lg" className="shadow-xl shadow-black/40">
+        <SubmitButton size="lg" className="shadow-xl shadow-black/10 dark:shadow-black/40">
           Save {Object.keys(choices).length > 0 ? `(${Object.keys(choices).length} chosen)` : ""}
         </SubmitButton>
       </div>

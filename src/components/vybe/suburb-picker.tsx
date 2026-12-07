@@ -135,13 +135,13 @@ export function SuburbPicker({ current, onSaved }: { current: { name: string } |
           aria-controls={`${inputId}-results`}
         />
         {results.length > 0 && !selected && (
-          <ul id={`${inputId}-results`} aria-label="Matching suburbs" className="overflow-hidden rounded-xl border border-white/10">
+          <ul id={`${inputId}-results`} aria-label="Matching suburbs" className="overflow-hidden rounded-xl border border-ink/10">
             {results.map((s) => (
               <li key={s.id}>
                 <button
                   type="button"
                   onClick={() => setSelected({ ...s, source: "manual" })}
-                  className="flex min-h-11 w-full items-center justify-between px-4 text-left text-sm hover:bg-white/5"
+                  className="flex min-h-11 w-full items-center justify-between px-4 text-left text-sm hover:bg-ink/5"
                 >
                   <span>
                     {s.name}

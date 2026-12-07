@@ -15,7 +15,7 @@ export default function EventsPage() {
       </Link>
       <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">Upcoming events</h1>
       <p className="mt-2 text-muted-foreground">Real plans from VYBE communities. Join a community to RSVP.</p>
-      <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-3xl bg-white/5" aria-label="Loading" />}>
+      <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading" />}>
         <Events />
       </Suspense>
     </div>
@@ -29,7 +29,7 @@ async function Events() {
 
   if (events.length === 0) {
     return (
-      <p className="mt-8 rounded-3xl border border-dashed border-white/15 p-8 text-center text-muted-foreground">
+      <p className="mt-8 rounded-3xl border border-dashed border-ink/15 p-8 text-center text-muted-foreground">
         No upcoming events yet. Members can plan one from any community&apos;s Events tab.
       </p>
     );

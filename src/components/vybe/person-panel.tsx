@@ -41,7 +41,7 @@ export function PersonPanel({
     <Sheet open={person !== null} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
-        className="glass mx-auto max-h-[88dvh] max-w-xl overflow-y-auto rounded-t-3xl border-white/10 px-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className="glass mx-auto max-h-[88dvh] max-w-xl overflow-y-auto rounded-t-3xl border-ink/10 px-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
         {person && (
           <div className="px-5 sm:px-7">
@@ -102,7 +102,7 @@ export function PersonPanel({
                 </h3>
                 <ul className="mt-2 flex flex-wrap gap-1.5">
                   {notShared(person).map((h) => (
-                    <li key={h.name} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-sm" title={h.world}>
+                    <li key={h.name} className="rounded-full border border-ink/10 bg-ink/5 px-2.5 py-1 text-sm" title={h.world}>
                       {h.name}
                     </li>
                   ))}

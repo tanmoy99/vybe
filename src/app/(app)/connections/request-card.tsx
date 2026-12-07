@@ -36,7 +36,7 @@ export function RequestCard({
           <p className="text-xs text-muted-foreground">{kind === "dating" ? "Dating" : "Friendship"} request</p>
         </div>
       </div>
-      {note && <p className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-sm">&ldquo;{note}&rdquo;</p>}
+      {note && <p className="mt-3 rounded-xl bg-ink/5 px-3 py-2 text-sm">&ldquo;{note}&rdquo;</p>}
       {message ? (
         <p role="status" className="mt-3 text-sm text-violet">
           {message}

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         Location is only ever used to rank people by broad areas. Nobody sees distances, your exact location or your
         suburb unless you choose to show it.
       </p>
-      <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-3xl bg-white/5" aria-label="Loading" />}>
+      <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading" />}>
         <PrivacyLoader />
       </Suspense>
     </div>

@@ -21,7 +21,7 @@ export default function WorldsPage() {
       <p className="mt-2 max-w-2xl text-muted-foreground">
         Step into a world to meet people who share your specific tastes, or join a community circle.
       </p>
-      <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-3xl bg-white/5" aria-label="Loading" />}>
+      <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading" />}>
         <Worlds />
       </Suspense>
     </div>
@@ -49,7 +49,7 @@ async function Worlds() {
               <li key={c.id} className={cn("transition-transform", DRIFT[i % DRIFT.length])}>
                 <Link
                   href={`/worlds/${c.slug}`}
-                  className="group flex flex-col items-center gap-3 rounded-3xl p-4 text-center transition-colors hover:bg-white/[0.03]"
+                  className="group flex flex-col items-center gap-3 rounded-3xl p-4 text-center transition-colors hover:bg-ink/[0.03]"
                 >
                   <span
                     aria-hidden="true"
@@ -63,7 +63,7 @@ async function Worlds() {
                       className={cn("relative size-full rounded-full border", HUE_CHIP[c.hue])}
                       style={{ backgroundImage: `radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.35), transparent 55%)` }}
                     />
-                    <span className="absolute inset-[-10%] rounded-full border border-white/10 [transform:rotateX(70deg)]" />
+                    <span className="absolute inset-[-10%] rounded-full border border-ink/10 [transform:rotateX(70deg)]" />
                   </span>
                   <span>
                     <span className="block font-heading font-semibold">{c.world_name}</span>

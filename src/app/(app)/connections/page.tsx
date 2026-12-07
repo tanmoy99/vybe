@@ -14,7 +14,7 @@ export default function ConnectionsPage() {
     <div>
       <p className="text-sm font-medium tracking-[0.2em] text-violet uppercase">Connections</p>
       <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Your conversations</h1>
-      <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-3xl bg-white/5" aria-label="Loading" />}>
+      <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading" />}>
         <Connections />
       </Suspense>
     </div>
@@ -71,7 +71,7 @@ async function Connections() {
           Matches
         </h2>
         {matches.length === 0 ? (
-          <div className="mt-3 rounded-3xl border border-dashed border-white/15 p-6 text-center text-muted-foreground">
+          <div className="mt-3 rounded-3xl border border-dashed border-ink/15 p-6 text-center text-muted-foreground">
             No matches yet. Find people on your wavelength in{" "}
             <Link href="/radar" className="text-violet underline-offset-4 hover:underline">
               Radar
@@ -79,10 +79,10 @@ async function Connections() {
             .
           </div>
         ) : (
-          <ul className="mt-3 divide-y divide-white/5 overflow-hidden rounded-3xl border border-white/8">
+          <ul className="mt-3 divide-y divide-ink/5 overflow-hidden rounded-3xl border border-ink/8">
             {matches.map((m) => (
               <li key={m.conversation_id}>
-                <Link href={`/connections/${m.conversation_id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-white/[0.03]">
+                <Link href={`/connections/${m.conversation_id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-ink/[0.03]">
                   <AvatarOrb hue={hueFor(m.person_id)} className="size-12 shrink-0" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">

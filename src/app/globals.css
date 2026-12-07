@@ -2,14 +2,24 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* VYBE is dark-first; <html> always carries .dark so shadcn's dark: variants apply. */
+/* Light and dark themes. <html> gets .dark from the saved choice or the system setting (see ThemeScript). */
 @custom-variant dark (&:is(.dark *));
+
+/* Apple-like motion: quick, with a soft landing. */
+@theme {
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+}
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Apple's own San Francisco on iPhone, iPad and Mac; Inter everywhere else. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* "ink" is the overlay colour: white in dark mode, black in light mode (bg-ink/5, border-ink/10...). */
+  --color-ink: var(--ink);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -47,7 +57,46 @@
   --animate-pulse-soft: pulse-soft 4s ease-in-out infinite;
 }
 
+/* Light: Apple's soft grey canvas with white cards. */
 :root {
+  color-scheme: light;
+
+  --vybe-violet: #6d4fe0; /* 5.4:1 on white */
+  --vybe-indigo: #4562e0;
+  --vybe-blush: #d2508f;
+  --surface: #ffffff;
+  --surface-2: #f0eff4;
+  --ink: #000;
+
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --primary: var(--vybe-violet);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-2);
+  --muted-foreground: #6e6e73; /* 4.9:1 on background */
+  --accent: #ece7fd;
+  --accent-foreground: var(--foreground);
+  --destructive: #d42a4c;
+  --border: rgb(0 0 0 / 0.08);
+  --input: rgb(0 0 0 / 0.15);
+  --ring: var(--vybe-violet);
+  --radius: 0.75rem;
+
+  --glass-bg: rgb(255 255 255 / 0.78);
+  --glass-border: rgb(0 0 0 / 0.06);
+  --glass-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.06);
+  --glow-1: rgb(109 79 224 / 0.07);
+  --glow-2: rgb(69 98 224 / 0.04);
+}
+
+/* Dark: VYBE's original night palette. */
+.dark {
   color-scheme: dark;
 
   --vybe-violet: #9d78f5;
@@ -55,26 +104,22 @@
   --vybe-blush: #f2a6d8;
   --surface: #1b1830;
   --surface-2: #25213f;
+  --ink: #fff;
 
   --background: #0d0b17;
   --foreground: #f8f7ff;
-  --card: var(--surface);
-  --card-foreground: var(--foreground);
-  --popover: var(--surface);
-  --popover-foreground: var(--foreground);
-  --primary: var(--vybe-violet);
   --primary-foreground: #0d0b17;
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--surface-2);
   --muted-foreground: #b3adcf; /* 8:1 on background */
   --accent: #2c2650;
-  --accent-foreground: var(--foreground);
   --destructive: #ff7b96;
   --border: rgb(255 255 255 / 0.09);
   --input: rgb(255 255 255 / 0.14);
-  --ring: var(--vybe-violet);
-  --radius: 0.75rem;
+
+  --glass-bg: color-mix(in oklab, var(--surface) 72%, transparent);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-shadow: none;
+  --glow-1: rgb(157 120 245 / 0.12);
+  --glow-2: rgb(111 140 255 / 0.06);
 }
 
 @layer base {
@@ -87,13 +132,21 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     background-image:
-      radial-gradient(60rem 40rem at 50% -10%, rgb(157 120 245 / 0.14), transparent 60%),
-      radial-gradient(40rem 30rem at 100% 100%, rgb(111 140 255 / 0.07), transparent 60%);
+      radial-gradient(60rem 40rem at 50% -10%, var(--glow-1), transparent 60%),
+      radial-gradient(40rem 30rem at 100% 100%, var(--glow-2), transparent 60%);
     background-attachment: fixed;
   }
   h1, h2, h3 {
     @apply font-heading tracking-tight text-balance;
+    letter-spacing: -0.022em;
+  }
+  /* Theme changes cross-fade instead of flashing. */
+  html.theme-switching,
+  html.theme-switching * {
+    transition: background-color 250ms var(--ease-apple), border-color 250ms var(--ease-apple), color 250ms var(--ease-apple) !important;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -107,8 +160,9 @@
 
 /* Translucent layered panel with an opaque fallback. */
 @utility glass {
-  background-color: color-mix(in oklab, var(--surface) 72%, transparent);
-  border: 1px solid rgb(255 255 255 / 0.08);
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
   @supports not (backdrop-filter: blur(1px)) {

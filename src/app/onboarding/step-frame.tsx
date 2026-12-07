@@ -40,7 +40,7 @@ export function StepSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-16 animate-pulse rounded-xl bg-white/5" />
+        <div key={i} className="h-16 animate-pulse rounded-xl bg-ink/5" />
       ))}
     </div>
   );

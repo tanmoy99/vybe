@@ -6,6 +6,7 @@ import { signOutAction } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 import { AvatarOrb } from "@/components/vybe/avatar-orb";
 import { DnaWave } from "@/components/vybe/dna-wave";
+import { ThemeToggle } from "@/components/vybe/theme";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
 import { HUE_DOT } from "@/lib/hue";
 import { getMyDna } from "@/lib/interests";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "My VYBE" };
 
 export default function MyVybePage() {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-white/5" aria-label="Loading your VYBE" />}>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading your VYBE" />}>
       <MyVybe />
     </Suspense>
   );
@@ -60,7 +61,7 @@ async function MyVybe() {
         </div>
 
         {dna.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-white/15 p-6 text-center">
+          <div className="mt-6 rounded-2xl border border-dashed border-ink/15 p-6 text-center">
             <p className="text-muted-foreground">
               Add what you love so people on your wavelength can find you. Matching needs at least 5 interests.
             </p>
@@ -91,7 +92,7 @@ async function MyVybe() {
                       {strand.items.map((item) => (
                         <li
                           key={item.optionId}
-                          className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-sm"
+                          className="flex items-center gap-1 rounded-full border border-ink/10 bg-ink/5 px-2.5 py-1 text-sm"
                         >
                           {item.name}
                           {item.intensity === 3 && <span className="text-blush" aria-label="(loves it)">♥</span>}
@@ -128,10 +129,10 @@ async function MyVybe() {
       </section>
 
       <nav aria-label="My VYBE settings">
-        <ul className="divide-y divide-white/5 overflow-hidden rounded-3xl border border-white/8">
+        <ul className="divide-y divide-ink/5 overflow-hidden rounded-3xl border border-ink/8 bg-card">
           {MORE_LINKS.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-white/[0.03]">
+              <Link href={link.href} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-ink/[0.03]">
                 <span className="flex-1">
                   <span className="block font-medium">{link.label}</span>
                   <span className="block text-sm text-muted-foreground">{link.description}</span>
@@ -142,6 +143,14 @@ async function MyVybe() {
           ))}
         </ul>
       </nav>
+
+      <section aria-labelledby="appearance-h" className="rounded-3xl border border-ink/8 bg-card p-5">
+        <h2 id="appearance-h" className="text-base font-semibold">
+          Appearance
+        </h2>
+        <p className="mt-0.5 mb-4 text-sm text-muted-foreground">Auto follows your phone&apos;s setting.</p>
+        <ThemeToggle />
+      </section>
 
       <form action={signOutAction}>
         <Button type="submit" variant="ghost" className="w-full text-muted-foreground">

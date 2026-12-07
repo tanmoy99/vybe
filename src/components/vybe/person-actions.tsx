@@ -38,7 +38,7 @@ export function PersonActions({ person, onRemoved }: { person: PanelPerson; onRe
               aria-checked={kind === k}
               onClick={() => setKind(k)}
               className={cn(
-                "h-10 flex-1 rounded-xl border border-white/10 text-sm",
+                "h-10 flex-1 rounded-xl border border-ink/10 text-sm",
                 kind === k ? "border-violet bg-violet/15" : "text-muted-foreground",
               )}
             >
@@ -71,7 +71,7 @@ export function PersonActions({ person, onRemoved }: { person: PanelPerson; onRe
         Chat opens only if they accept.
       </p>
 
-      <div className="flex items-center justify-center gap-2 border-t border-white/5 pt-3">
+      <div className="flex items-center justify-center gap-2 border-t border-ink/5 pt-3">
         {confirmBlock ? (
           <>
             <span className="text-sm">Block {person.nickname}?</span>

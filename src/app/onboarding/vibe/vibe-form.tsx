@@ -59,12 +59,12 @@ export function VibeForm({
       ))}
 
       {/* Sticky counter so progress is visible while scrolling the grid. */}
-      <div className="sticky top-2 z-10 rounded-2xl border border-white/10 bg-background/85 px-4 py-3 backdrop-blur-md" aria-live="polite">
+      <div className="sticky top-2 z-10 rounded-2xl border border-ink/10 bg-background/85 px-4 py-3 backdrop-blur-md" aria-live="polite">
         <div className="flex items-center justify-between text-sm">
           <span className="font-medium">{left > 0 ? `${count} picked · ${left} more to go` : `${count} picked · nice taste ✨`}</span>
           <span className="text-muted-foreground">{left > 0 ? "" : "Add more if you like"}</span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10">
           <div
             className={cn("h-full rounded-full transition-all duration-300", left > 0 ? "bg-violet" : "bg-gradient-to-r from-violet to-blush")}
             style={{ width: `${Math.min(100, (count / MIN) * 100)}%` }}
@@ -89,7 +89,7 @@ export function VibeForm({
                       "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm transition-all duration-150 active:scale-95",
                       on
                         ? "scale-105 border-violet bg-violet/25 text-foreground shadow-[0_0_20px_-6px_var(--vybe-violet)]"
-                        : "border-white/10 bg-white/[0.03] text-muted-foreground hover:border-white/25 hover:text-foreground",
+                        : "border-ink/10 bg-ink/[0.03] text-muted-foreground hover:border-ink/25 hover:text-foreground",
                     )}
                   >
                     <span aria-hidden="true" className="text-lg leading-none">
@@ -119,7 +119,7 @@ export function VibeForm({
                     key={o.value}
                     className={cn(
                       "flex cursor-pointer flex-col items-center gap-1 rounded-2xl border p-3 text-center text-xs transition-all active:scale-95 has-focus-visible:ring-2 has-focus-visible:ring-violet sm:text-sm",
-                      on ? "border-violet bg-violet/15" : "border-white/10 bg-white/[0.03] text-muted-foreground hover:border-white/25",
+                      on ? "border-violet bg-violet/15" : "border-ink/10 bg-ink/[0.03] text-muted-foreground hover:border-ink/25",
                     )}
                   >
                     <input

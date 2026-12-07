@@ -101,7 +101,7 @@ export function CommunityView({
         </p>
       )}
 
-      <div role="tablist" aria-label="Community sections" className="mt-6 flex gap-1 border-b border-white/5">
+      <div role="tablist" aria-label="Community sections" className="mt-6 flex gap-1 border-b border-ink/5">
         {(["posts", "events", "about"] as const).map((t) => (
           <button
             key={t}
@@ -122,7 +122,7 @@ export function CommunityView({
       {tab === "posts" && (
         <div role="tabpanel" className="mt-6 space-y-4">
           {joined ? (
-            <section aria-label="New post" className="rounded-3xl border border-white/8 bg-white/[0.02] p-4">
+            <section aria-label="New post" className="rounded-3xl border border-ink/8 bg-ink/[0.02] p-4">
               <div role="radiogroup" aria-label="Post type" className="flex flex-wrap gap-1.5">
                 {KINDS.map((k) => (
                   <button
@@ -132,7 +132,7 @@ export function CommunityView({
                     aria-checked={kind === k.value}
                     onClick={() => setKind(k.value)}
                     className={cn(
-                      "h-9 rounded-full border border-white/10 px-3 text-sm",
+                      "h-9 rounded-full border border-ink/10 px-3 text-sm",
                       kind === k.value ? "border-violet bg-violet/15" : "text-muted-foreground",
                     )}
                   >
@@ -184,7 +184,7 @@ export function CommunityView({
               </div>
             </section>
           ) : (
-            <p className="rounded-2xl border border-dashed border-white/15 p-4 text-sm text-muted-foreground">
+            <p className="rounded-2xl border border-dashed border-ink/15 p-4 text-sm text-muted-foreground">
               Join to post, comment and react. You can read along first.
             </p>
           )}

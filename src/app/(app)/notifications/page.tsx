@@ -13,7 +13,7 @@ export default function NotificationsPage() {
   return (
     <div className="max-w-2xl">
       <h1 className="text-3xl font-semibold sm:text-4xl">Notifications</h1>
-      <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-3xl bg-white/5" aria-label="Loading" />}>
+      <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading" />}>
         <Notifications />
       </Suspense>
     </div>
@@ -36,12 +36,12 @@ async function Notifications() {
     <div className="mt-6">
       {unread && <MarkAllRead />}
       {items.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-white/15 p-10 text-center text-muted-foreground">
+        <div className="mt-4 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-ink/15 p-10 text-center text-muted-foreground">
           <Bell className="size-8" aria-hidden="true" />
           Nothing yet. Requests, matches and messages will show up here.
         </div>
       ) : (
-        <ul className="mt-4 divide-y divide-white/5 overflow-hidden rounded-3xl border border-white/8">
+        <ul className="mt-4 divide-y divide-ink/5 overflow-hidden rounded-3xl border border-ink/8">
           {items.map((n) => {
             const content = (
               <>
@@ -57,7 +57,7 @@ async function Notifications() {
             return (
               <li key={n.id}>
                 {n.link ? (
-                  <Link href={n.link} className="flex gap-3 px-4 py-3 hover:bg-white/[0.03]">
+                  <Link href={n.link} className="flex gap-3 px-4 py-3 hover:bg-ink/[0.03]">
                     {content}
                   </Link>
                 ) : (

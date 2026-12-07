@@ -56,7 +56,7 @@ export function ReportDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="glass max-h-[90dvh] overflow-y-auto rounded-3xl border-white/10">
+      <DialogContent className="glass max-h-[90dvh] overflow-y-auto rounded-3xl border-ink/10">
         <DialogHeader>
           <DialogTitle>Report</DialogTitle>
           <DialogDescription>Reports are confidential. If you&apos;re in danger, call 000.</DialogDescription>

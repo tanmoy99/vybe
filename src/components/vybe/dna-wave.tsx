@@ -22,7 +22,7 @@ function wavePath(amplitude: number, frequency: number, phase: number, width = 6
 export function DnaWave({ strands, className, label }: { strands: WaveStrand[]; className?: string; label: string }) {
   return (
     <svg viewBox="0 0 600 120" role="img" aria-label={label} className={cn("w-full", className)} preserveAspectRatio="none">
-      <line x1="0" y1="60" x2="600" y2="60" stroke="white" strokeOpacity="0.06" />
+      <line x1="0" y1="60" x2="600" y2="60" stroke="var(--ink)" strokeOpacity="0.06" />
       {strands.map((s, i) => (
         <path
           key={s.label}

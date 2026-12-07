@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Chat" };
 
 export default function ChatPage({ params }: PageProps<"/connections/[id]">) {
   return (
-    <Suspense fallback={<div className="h-[70dvh] animate-pulse rounded-3xl bg-white/5" aria-label="Loading chat" />}>
+    <Suspense fallback={<div className="h-[70dvh] animate-pulse rounded-3xl bg-ink/5" aria-label="Loading chat" />}>
       <ChatLoader params={params} />
     </Suspense>
   );

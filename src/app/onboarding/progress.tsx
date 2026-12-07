@@ -24,7 +24,7 @@ export function OnboardingProgress() {
             aria-current={i === current ? "step" : undefined}
             className={cn(
               "h-1.5 flex-1 rounded-full transition-colors",
-              i < current ? "bg-violet" : i === current ? "bg-gradient-to-r from-violet to-indigo" : "bg-white/10",
+              i < current ? "bg-violet" : i === current ? "bg-gradient-to-r from-violet to-indigo" : "bg-ink/10",
             )}
           >
             <span className="sr-only">

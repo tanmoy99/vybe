@@ -58,7 +58,7 @@ export function IdentityForm({
   const chip = (on: boolean) =>
     cn(
       "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm transition-all active:scale-95",
-      on ? "border-violet bg-violet/20 text-foreground" : "border-white/10 bg-white/[0.03] text-muted-foreground hover:border-white/25 hover:text-foreground",
+      on ? "border-violet bg-violet/20 text-foreground" : "border-ink/10 bg-ink/[0.03] text-muted-foreground hover:border-ink/25 hover:text-foreground",
     );
 
   return (
@@ -66,7 +66,7 @@ export function IdentityForm({
       <FormAlert state={state} />
 
       <div className="space-y-4">
-        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4" aria-hidden="true">
+        <div className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-ink/[0.03] p-4" aria-hidden="true">
           <AvatarOrb hue="violet" className="size-14 shrink-0" />
           <div className="min-w-0">
             <p className="truncate font-heading text-xl font-semibold">{nickname || "YourNickname"}</p>

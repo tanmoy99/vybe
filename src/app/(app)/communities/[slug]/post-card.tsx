@@ -46,7 +46,7 @@ export function PostCard({ post, joined, canModerate, onRemoved }: { post: FeedP
   }
 
   return (
-    <article className={cn("rounded-3xl border border-white/8 bg-white/[0.02] p-5", hidden && "opacity-60")}>
+    <article className={cn("rounded-3xl border border-ink/8 bg-ink/[0.02] p-5", hidden && "opacity-60")}>
       <header className="flex items-center justify-between gap-2 text-sm">
         <span className="font-medium">
           {post.authorLabel}
@@ -82,7 +82,7 @@ export function PostCard({ post, joined, canModerate, onRemoved }: { post: FeedP
                   })
                 }
                 className={cn(
-                  "relative flex h-11 w-full items-center justify-between overflow-hidden rounded-xl border border-white/10 px-4 text-left text-sm",
+                  "relative flex h-11 w-full items-center justify-between overflow-hidden rounded-xl border border-ink/10 px-4 text-left text-sm",
                   vote === o.id && "border-violet",
                 )}
               >
@@ -110,7 +110,7 @@ export function PostCard({ post, joined, canModerate, onRemoved }: { post: FeedP
             aria-label={`React ${EMOJI_LABEL[e]}, ${reactions[e] ?? 0}`}
             className={cn(
               "flex h-9 items-center gap-1 rounded-full border border-transparent px-2.5 text-sm disabled:opacity-50",
-              mine.has(e) ? "border-violet/50 bg-violet/15" : "hover:bg-white/5",
+              mine.has(e) ? "border-violet/50 bg-violet/15" : "hover:bg-ink/5",
             )}
           >
             <span aria-hidden="true">{EMOJI[e]}</span>
@@ -166,9 +166,9 @@ export function PostCard({ post, joined, canModerate, onRemoved }: { post: FeedP
       )}
 
       {comments && (
-        <section aria-label="Comments" className="mt-4 space-y-3 border-t border-white/5 pt-4">
+        <section aria-label="Comments" className="mt-4 space-y-3 border-t border-ink/5 pt-4">
           {comments.map((c) => (
-            <div key={c.id} className={cn("rounded-2xl bg-white/[0.03] px-4 py-2", c.hidden && "opacity-60")}>
+            <div key={c.id} className={cn("rounded-2xl bg-ink/[0.03] px-4 py-2", c.hidden && "opacity-60")}>
               <p className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span className="font-medium text-foreground">{c.authorLabel}</span>
                 <span className="flex items-center gap-1">

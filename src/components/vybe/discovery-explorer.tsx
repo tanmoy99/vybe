@@ -93,7 +93,7 @@ export function DiscoveryExplorer({
                   load(m.value, 0);
                 }}
                 className={cn(
-                  "h-10 rounded-full border border-white/10 px-4 text-sm transition-colors",
+                  "h-10 rounded-full border border-ink/10 px-4 text-sm transition-colors",
                   mode === m.value ? "border-violet bg-violet/15 text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -104,7 +104,7 @@ export function DiscoveryExplorer({
         ) : (
           <span />
         )}
-        <div role="radiogroup" aria-label="View" className="flex rounded-full border border-white/10 p-1">
+        <div role="radiogroup" aria-label="View" className="flex rounded-full border border-ink/10 p-1">
           {(["orbit", "list"] as const).map((v) => (
             <button
               key={v}
@@ -114,7 +114,7 @@ export function DiscoveryExplorer({
               onClick={() => changeView(v)}
               className={cn(
                 "flex h-9 items-center gap-1.5 rounded-full px-3 text-sm",
-                view === v ? "bg-white/10 text-foreground" : "text-muted-foreground",
+                view === v ? "bg-ink/10 text-foreground" : "text-muted-foreground",
               )}
             >
               {v === "orbit" ? <Orbit className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}
@@ -133,7 +133,7 @@ export function DiscoveryExplorer({
 
       <div className={cn("mt-6 transition-opacity", pending && "opacity-60")} aria-busy={pending}>
         {people.length === 0 && !pending ? (
-          <div className="rounded-3xl border border-dashed border-white/15 p-8 text-center">
+          <div className="rounded-3xl border border-dashed border-ink/15 p-8 text-center">
             <p className="font-medium">No one on this wavelength yet.</p>
             <p className="mt-2 text-sm text-muted-foreground">
               VYBE is new and only shows real, eligible people who match your preferences. Try another mode, widen your
@@ -141,7 +141,7 @@ export function DiscoveryExplorer({
             </p>
           </div>
         ) : view === "orbit" ? (
-          <RadarOrbit people={people} onSelect={setSelectedId} center={<AvatarOrb hue="violet" className="size-full" />} />
+          <RadarOrbit people={people} onSelect={setSelectedId} center={<div className="relative"><AvatarOrb hue="violet" className="size-full drop-shadow-[0_0_18px_rgb(157_120_245_/_0.55)]" /><span className="absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-full bg-violet px-2 py-0.5 text-[10px] font-semibold text-white">You</span></div>} />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {people.map((p) => (

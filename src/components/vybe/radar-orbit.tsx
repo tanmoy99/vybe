@@ -1,10 +1,24 @@
 "use client";
 
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
 import { TIER_LABEL } from "@/lib/matching/explain";
 import { hueFor } from "@/lib/person-hue";
+import { personEmoji } from "@/lib/world-emoji";
 
-type Node = { id: string; nickname: string; tier: number; wavelength: number };
+type Node = {
+  id: string;
+  nickname: string;
+  age: number;
+  tier: number;
+  wavelength: number;
+  shared: { world: string; love: boolean }[];
+  highlights: { world: string }[];
+};
+
+const BUBBLE: Record<string, string> = {
+  violet: "from-[#c4adff] to-[#6a4fd6] ring-[#b89bff]/60",
+  indigo: "from-[#aebfff] to-[#4058d0] ring-[#9db0ff]/60",
+  blush: "from-[#ffd0ec] to-[#c2609f] ring-[#ffc6e8]/60",
+};
 
 // Rings are proximity tiers, not distances. Angles are spread evenly per ring.
 const RING_FOR_TIER: Record<number, number> = { 2: 0, 3: 1, 4: 2, 5: 2 };
@@ -34,7 +48,7 @@ export function RadarOrbit({ people, onSelect, center }: { people: Node[]; onSel
         </defs>
         <circle cx="50" cy="50" r="20" fill="url(#radar-glow)" />
         {RADII.map((r, i) => (
-          <circle key={r} cx="50" cy="50" r={r * 100} fill="none" stroke="white" strokeOpacity={0.1 - i * 0.025} strokeWidth="0.25" />
+          <circle key={r} cx="50" cy="50" r={r * 100} fill="none" stroke="var(--ink)" strokeOpacity={0.1 - i * 0.025} strokeWidth="0.25" />
         ))}
         {rings.flatMap((ring, ri) =>
           ring.map((p, i) => {
@@ -56,23 +70,14 @@ export function RadarOrbit({ people, onSelect, center }: { people: Node[]; onSel
         )}
       </svg>
 
-      {/* Ring labels */}
-      {[0, 1, 2].map((ri) => (
-        <span
-          key={ri}
-          aria-hidden="true"
-          className="absolute left-1/2 -translate-x-1/2 text-[10px] tracking-wider text-muted-foreground/70 uppercase"
-          style={{ top: `${50 - RADII[ri] * 100 - 3.5}%` }}
-        >
-          {ri === 0 ? TIER_LABEL[2] : ri === 1 ? TIER_LABEL[3] : TIER_LABEL[4]}
-        </span>
-      ))}
+      {/* No labels on the inner rings: they would cover names. The caption under the orbit explains the rings. */}
 
       <ul aria-label="People in your orbit">
         {rings.flatMap((ring, ri) =>
           ring.map((p, i) => {
             const a = ((i / ring.length) * 360 + ri * 23) * (Math.PI / 180);
-            const size = 8 + p.wavelength * 1.6 - ri * 0.8;
+            const size = 11 + p.wavelength * 1.2 - ri * 0.6;
+            const emoji = personEmoji(p);
             return (
               <li
                 key={p.id}
@@ -82,12 +87,21 @@ export function RadarOrbit({ people, onSelect, center }: { people: Node[]; onSel
                 <button
                   type="button"
                   onClick={() => onSelect(p.id)}
-                  className="group block w-full rounded-full transition-transform hover:scale-110 focus-visible:scale-110"
-                  aria-label={`${p.nickname}, ${TIER_LABEL[p.tier]}`}
+                  className="group block w-full rounded-full outline-none transition-transform duration-200 ease-out hover:scale-110 focus-visible:scale-110 active:scale-95"
+                  aria-label={`${p.nickname}, ${p.age}, ${TIER_LABEL[p.tier]}`}
                 >
-                  <AvatarOrb hue={hueFor(p.id)} className="size-full drop-shadow-[0_0_10px_rgb(157_120_245_/_0.45)]" />
-                  <span className="pointer-events-none absolute top-full left-1/2 mt-1 hidden -translate-x-1/2 text-[11px] whitespace-nowrap text-muted-foreground group-hover:block group-focus-visible:block sm:block">
-                    {p.nickname}
+                  <span
+                    className={`flex aspect-square w-full items-center justify-center rounded-full bg-gradient-to-br shadow-lg ring-2 ring-offset-2 ring-offset-background ${BUBBLE[hueFor(p.id)]} group-focus-visible:ring-white`}
+                  >
+                    {emoji ? (
+                      <span className="text-[min(5.5vw,26px)] leading-none drop-shadow-sm">{emoji}</span>
+                    ) : (
+                      <span className="font-heading text-[min(5vw,22px)] font-semibold text-white">{p.nickname.charAt(0).toUpperCase()}</span>
+                    )}
+                  </span>
+                  <span className="pointer-events-none absolute top-full left-1/2 mt-1.5 flex max-w-[24vw] -translate-x-1/2 flex-col items-center leading-tight sm:max-w-32">
+                    <span className="w-full truncate text-center text-[11px] font-semibold text-foreground sm:text-xs">{p.nickname}</span>
+                    <span className="text-[10px] text-muted-foreground">{p.age}</span>
                   </span>
                 </button>
               </li>

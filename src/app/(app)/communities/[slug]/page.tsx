@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Community" };
 
 export default function CommunityPage({ params }: PageProps<"/communities/[slug]">) {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-white/5" aria-label="Loading" />}>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading" />}>
       <Community params={params} />
     </Suspense>
   );

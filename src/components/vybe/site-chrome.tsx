@@ -10,7 +10,7 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-white/5 bg-background/70 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ink/5 bg-background/70 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Logo />
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
@@ -47,7 +47,7 @@ const FOOTER = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-white/5">
+    <footer className="mt-auto border-t border-ink/5">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="space-y-2">
           <Logo />

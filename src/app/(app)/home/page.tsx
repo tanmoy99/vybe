@@ -28,11 +28,11 @@ function HomeSkeleton() {
     <div aria-label="Loading your feed" aria-busy="true">
       <div className="flex gap-4">
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="size-[68px] shrink-0 animate-pulse rounded-full bg-white/5" />
+          <div key={i} className="size-[68px] shrink-0 animate-pulse rounded-full bg-ink/5" />
         ))}
       </div>
       {[0, 1].map((i) => (
-        <div key={i} className="mt-6 h-72 animate-pulse rounded-3xl bg-white/5" />
+        <div key={i} className="mt-6 h-72 animate-pulse rounded-3xl bg-ink/5" />
       ))}
     </div>
   );
@@ -132,7 +132,7 @@ async function Home({ searchParams }: { searchParams: Promise<Record<string, str
             <Link href="/plans/new" className="rounded-full bg-gradient-to-r from-violet to-blush px-5 py-2.5 text-sm font-semibold text-background">
               Start a plan
             </Link>
-            <Link href="/worlds#communities" className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium">
+            <Link href="/worlds#communities" className="rounded-full border border-ink/15 px-5 py-2.5 text-sm font-medium">
               Find communities
             </Link>
           </div>
@@ -144,7 +144,7 @@ async function Home({ searchParams }: { searchParams: Promise<Record<string, str
 
 function EmptyFeed() {
   return (
-    <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center">
+    <div className="rounded-3xl border border-dashed border-ink/15 p-10 text-center">
       <p className="text-4xl" aria-hidden="true">
         🌱
       </p>

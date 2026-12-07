@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -10,6 +11,8 @@ import { createClient } from "@/lib/supabase/server";
  * All functions read cookies, so callers must sit behind <Suspense>.
  */
 export const getSessionUser = cache(async () => {
+  // Mark the caller as request-time first: the auth client checks token expiry against the clock.
+  await connection();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
   const sub = data?.claims?.sub;

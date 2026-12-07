@@ -52,7 +52,7 @@ export function ChoiceGroup({
           <label
             key={opt.value}
             className={cn(
-              "group relative flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 transition-colors",
+              "group relative flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-ink/10 bg-ink/[0.03] px-4 py-3 transition-colors",
               "hover:border-violet/40 has-checked:border-violet has-checked:bg-violet/12 has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
             )}
           >

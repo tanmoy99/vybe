@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FieldError, FormAlert, SubmitButton, TextField, type FormState } from "@/components/vybe/form";
+import { FieldError, FormAlert, SubmitButton, type FormState } from "@/components/vybe/form";
 import { cn } from "@/lib/utils";
 import { saveIntentionsAction } from "../actions";
 
@@ -22,6 +22,32 @@ const DATING_GENDERS = [
   { value: "other", label: "Everyone else" },
 ];
 
+const AGES = Array.from({ length: 99 - 18 + 1 }, (_, i) => 18 + i);
+
+function AgePicker({ label, name, value, onChange }: { label: string; name: string; value: number; onChange: (v: number) => void }) {
+  const id = `field-${name}`;
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={(e) => onChange(Number(e.currentTarget.value))}
+        className="h-11 w-full rounded-xl border border-input bg-transparent px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        {AGES.map((a) => (
+          <option key={a} value={a} className="bg-background">
+            {a === 99 ? "99+" : a}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function IntentionsForm({
   defaults,
 }: {
@@ -30,7 +56,7 @@ export function IntentionsForm({
   const [state, action] = useActionState<FormState, FormData>(saveIntentionsAction, {});
   const [intent, setIntent] = useState(defaults.intent);
   const [who, setWho] = useState<string[]>(defaults.datingGenders);
-  const [ages, setAges] = useState({ min: String(defaults.ageMin), max: String(defaults.ageMax) });
+  const [ages, setAges] = useState({ min: defaults.ageMin, max: defaults.ageMax });
   const errors = state.fieldErrors ?? {};
   const dating = intent === "dating" || intent === "both";
   const ageError = Boolean(errors.ageMin?.length || errors.ageMax?.length);
@@ -49,7 +75,7 @@ export function IntentionsForm({
                 key={o.value}
                 className={cn(
                   "relative flex cursor-pointer flex-col gap-1 rounded-2xl border p-4 transition-all active:scale-[0.98] has-focus-visible:ring-2 has-focus-visible:ring-violet",
-                  on ? "border-violet bg-violet/15" : "border-white/10 bg-white/[0.03] hover:border-white/25",
+                  on ? "border-violet bg-violet/15" : "border-ink/10 bg-ink/[0.03] hover:border-ink/25",
                 )}
               >
                 <input type="radio" name="intent" value={o.value} checked={on} onChange={() => setIntent(o.value)} className="sr-only" />
@@ -78,7 +104,7 @@ export function IntentionsForm({
                   key={g.value}
                   className={cn(
                     "inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm transition-all active:scale-95 has-focus-visible:ring-2 has-focus-visible:ring-violet",
-                    on ? "border-violet bg-violet/20" : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground",
+                    on ? "border-violet bg-violet/20" : "border-ink/10 bg-ink/[0.03] text-muted-foreground hover:text-foreground",
                   )}
                 >
                   <input
@@ -103,19 +129,21 @@ export function IntentionsForm({
       )}
 
       {/* Sensible defaults; most people never need to open this. */}
-      <details className="group rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3" open={ageError || undefined} hidden={intent === "communities"}>
+      <details className="group rounded-2xl border border-ink/10 bg-ink/[0.03] px-4 py-3" open={ageError || undefined} hidden={intent === "communities"}>
         <summary className="flex cursor-pointer list-none items-center justify-between text-sm">
           <span>
-            Meeting people aged <strong>{ages.min || "18"}–{ages.max || "99"}</strong>
+            Meeting people aged <strong>{ages.min}–{ages.max === 99 ? "99+" : ages.max}</strong>
           </span>
           <span className="flex items-center gap-1 text-violet">
             Change <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
           </span>
         </summary>
+        {/* Pickers, not number boxes: on phones they open the native wheel, and an impossible range can't be chosen. */}
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <TextField name="ageMin" label="From" type="number" inputMode="numeric" min={18} max={99} value={ages.min} onChange={(e) => setAges((a) => ({ ...a, min: e.currentTarget.value }))} errors={errors.ageMin} />
-          <TextField name="ageMax" label="To" type="number" inputMode="numeric" min={18} max={99} value={ages.max} onChange={(e) => setAges((a) => ({ ...a, max: e.currentTarget.value }))} errors={errors.ageMax} />
+          <AgePicker label="From" name="ageMin" value={ages.min} onChange={(min) => setAges((a) => ({ min, max: Math.max(min, a.max) }))} />
+          <AgePicker label="To" name="ageMax" value={ages.max} onChange={(max) => setAges((a) => ({ max, min: Math.min(max, a.min) }))} />
         </div>
+        <FieldError id="age-error" errors={[...(errors.ageMin ?? []), ...(errors.ageMax ?? [])]} />
       </details>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row">

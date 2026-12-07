@@ -51,7 +51,7 @@ export function OrbitField({
             cy="50"
             r={r * 100}
             fill="none"
-            stroke="white"
+            stroke="var(--ink)"
             strokeOpacity={0.09 - i * 0.02}
             strokeDasharray={i === 2 ? "0.6 1.6" : undefined}
             strokeWidth="0.25"

@@ -24,7 +24,7 @@ export function StoriesRail({ plans }: { plans: PlanItem[] }) {
       <ul className="flex gap-4">
         <li>
           <Link href="/plans/new" className="flex w-[72px] flex-col items-center gap-1.5 text-center">
-            <span className="relative flex size-[68px] items-center justify-center rounded-full border-2 border-dashed border-white/20 bg-white/[0.03] text-3xl">
+            <span className="relative flex size-[68px] items-center justify-center rounded-full border-2 border-dashed border-ink/20 bg-ink/[0.03] text-3xl">
               🗓️
               <span className="absolute right-0 bottom-0 flex size-6 items-center justify-center rounded-full border-2 border-background bg-violet text-background">
                 <Plus className="size-3.5" strokeWidth={3} aria-hidden="true" />
@@ -42,7 +42,7 @@ export function StoriesRail({ plans }: { plans: PlanItem[] }) {
                 <span
                   className={cn(
                     "rounded-full p-[3px] transition-transform group-active:scale-95",
-                    joined ? "bg-white/20" : "bg-gradient-to-tr from-amber-400 via-blush to-violet",
+                    joined ? "bg-ink/20" : "bg-gradient-to-tr from-amber-400 via-blush to-violet",
                   )}
                 >
                   <span className={cn("flex size-[62px] items-center justify-center rounded-full border-2 border-background bg-gradient-to-br text-3xl", kind.gradient)}>
@@ -65,7 +65,7 @@ export function PlanPost({ plan }: { plan: PlanItem }) {
   const seats = plan.crewSize - plan.crewCount;
   const status = plan.isHost ? "You're hosting" : plan.myStatus === "in" ? "You're in 🎉" : plan.myStatus === "requested" ? "Request sent" : null;
   return (
-    <article className="overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02]">
+    <article className="overflow-hidden rounded-3xl border border-ink/8 bg-ink/[0.02]">
       <header className="flex items-center gap-3 px-4 py-3">
         <AvatarOrb hue={hueFor(plan.hostNickname)} className="size-9" />
         <div className="min-w-0 flex-1 leading-tight">
@@ -74,7 +74,7 @@ export function PlanPost({ plan }: { plan: PlanItem }) {
             <MapPin className="size-3" aria-hidden="true" /> {plan.areaLabel}
           </p>
         </div>
-        <span className="rounded-full bg-white/5 px-2.5 py-1 text-xs">{kind.label}</span>
+        <span className="rounded-full bg-ink/5 px-2.5 py-1 text-xs">{kind.label}</span>
       </header>
 
       <Link href={`/plans/${plan.id}`} className={cn("relative block bg-gradient-to-br px-5 pt-10 pb-5", kind.gradient)}>
@@ -104,7 +104,7 @@ export function PlanPost({ plan }: { plan: PlanItem }) {
           )}
         </div>
         {status ? (
-          <Link href={`/plans/${plan.id}`} className="shrink-0 rounded-full bg-white/10 px-4 py-2 text-sm font-medium">
+          <Link href={`/plans/${plan.id}`} className="shrink-0 rounded-full bg-ink/10 px-4 py-2 text-sm font-medium">
             {status}
           </Link>
         ) : (
@@ -123,7 +123,7 @@ export function PlanPost({ plan }: { plan: PlanItem }) {
 /** "Suggested for you": a swipeable row of people on your wavelength. */
 export function PeopleRow({ people }: { people: Candidate[] }) {
   return (
-    <section aria-labelledby="people-h" className="rounded-3xl border border-white/8 bg-white/[0.02] py-4">
+    <section aria-labelledby="people-h" className="rounded-3xl border border-ink/8 bg-ink/[0.02] py-4">
       <div className="flex items-center justify-between px-4">
         <h2 id="people-h" className="font-heading font-semibold">
           People on your wavelength
@@ -135,7 +135,7 @@ export function PeopleRow({ people }: { people: Candidate[] }) {
       <ul className="mt-3 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {people.map((p) => (
           <li key={p.id} className="w-40 shrink-0">
-            <Link href="/radar" className="flex h-full flex-col items-center rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-center transition-colors hover:border-violet/40">
+            <Link href="/radar" className="flex h-full flex-col items-center rounded-2xl border border-ink/10 bg-ink/[0.03] p-4 text-center transition-colors hover:border-violet/40">
               <AvatarOrb hue={hueFor(p.id)} className="size-16" />
               <p className="mt-2 w-full truncate font-semibold">{p.nickname}</p>
               <p className="text-xs text-muted-foreground">

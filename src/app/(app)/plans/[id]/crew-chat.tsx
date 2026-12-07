@@ -78,7 +78,7 @@ export function CrewChat({
 
   return (
     <section aria-labelledby="chat-h" className="glass flex h-[70dvh] flex-col rounded-3xl p-4 lg:sticky lg:top-24">
-      <h2 id="chat-h" className="border-b border-white/5 px-2 pb-3 font-heading text-lg font-semibold">
+      <h2 id="chat-h" className="border-b border-ink/5 px-2 pb-3 font-heading text-lg font-semibold">
         Crew chat
       </h2>
       <div className="flex-1 space-y-2 overflow-y-auto px-1 py-4" role="log" aria-live="polite" aria-label="Crew messages">
@@ -128,10 +128,10 @@ export function CrewChat({
         <div ref={endRef} />
       </div>
       {closed ? (
-        <p className="rounded-2xl border border-white/10 p-4 text-center text-sm text-muted-foreground">This plan was cancelled, so the chat is closed.</p>
+        <p className="rounded-2xl border border-ink/10 p-4 text-center text-sm text-muted-foreground">This plan was cancelled, so the chat is closed.</p>
       ) : (
         <form
-          className="flex items-end gap-2 border-t border-white/5 pt-3"
+          className="flex items-end gap-2 border-t border-ink/5 pt-3"
           onSubmit={(e) => {
             e.preventDefault();
             send();

@@ -32,7 +32,7 @@ export default function PlansPage({ searchParams }: PageProps<"/plans">) {
           </Link>
         </Button>
       </div>
-      <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-3xl bg-white/5" aria-label="Loading plans" />}>
+      <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading plans" />}>
         <Plans searchParams={searchParams} />
       </Suspense>
     </div>
@@ -52,7 +52,7 @@ async function Plans({ searchParams }: { searchParams: Promise<Record<string, st
   const chip = (active: boolean) =>
     cn(
       "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors",
-      active ? "border-violet/60 bg-violet/15 text-foreground" : "border-white/10 text-muted-foreground hover:text-foreground",
+      active ? "border-violet/60 bg-violet/15 text-foreground" : "border-ink/10 text-muted-foreground hover:text-foreground",
     );
 
   return (
@@ -73,7 +73,7 @@ async function Plans({ searchParams }: { searchParams: Promise<Record<string, st
       </nav>
 
       {plans.length === 0 ? (
-        <div className="mt-6 rounded-3xl border border-dashed border-white/15 p-10 text-center">
+        <div className="mt-6 rounded-3xl border border-dashed border-ink/15 p-10 text-center">
           <p className="font-heading text-lg font-semibold">
             {mine ? "You're not in any plans yet." : "No plans here yet. Be the first!"}
           </p>

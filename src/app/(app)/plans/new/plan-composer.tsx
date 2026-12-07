@@ -20,8 +20,10 @@ export function PlanComposer({ initialKind }: { initialKind: PlanKind }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.currentTarget.value }));
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const value = e.currentTarget.value; // read now: currentTarget is null by the time the updater runs
+    setForm((f) => ({ ...f, [k]: value }));
+  };
 
   function toggleTag(t: string) {
     const tag = t.trim().toLowerCase().slice(0, 24);
@@ -55,7 +57,7 @@ export function PlanComposer({ initialKind }: { initialKind: PlanKind }) {
               key={id}
               className={cn(
                 "flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border p-3 text-center text-xs transition-colors has-focus-visible:ring-2 has-focus-visible:ring-violet",
-                kind === id ? "border-violet/60 bg-violet/15" : "border-white/10 hover:border-white/25",
+                kind === id ? "border-violet/60 bg-violet/15" : "border-ink/10 hover:border-ink/25",
               )}
             >
               <input type="radio" name="kind" value={id} checked={kind === id} onChange={() => setKind(id)} className="sr-only" />
@@ -134,7 +136,7 @@ export function PlanComposer({ initialKind }: { initialKind: PlanKind }) {
               aria-pressed={tags.includes(t)}
               className={cn(
                 "inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors",
-                tags.includes(t) ? "border-violet/60 bg-violet/15" : "border-white/10 text-muted-foreground hover:text-foreground",
+                tags.includes(t) ? "border-violet/60 bg-violet/15" : "border-ink/10 text-muted-foreground hover:text-foreground",
               )}
             >
               {t}
@@ -159,7 +161,7 @@ export function PlanComposer({ initialKind }: { initialKind: PlanKind }) {
             }}
             maxLength={24}
             placeholder="Add your own tag"
-            className="h-9 flex-1 rounded-xl border border-white/10 bg-transparent px-3 text-sm"
+            className="h-9 flex-1 rounded-xl border border-ink/10 bg-transparent px-3 text-sm"
           />
           <Button
             type="button"

@@ -110,8 +110,10 @@ export function EventComposer({ communityId, slug, onDone }: { communityId: stri
     });
   }
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.currentTarget.value }));
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const value = e.currentTarget.value; // read now: currentTarget is null by the time the updater runs
+    setForm((f) => ({ ...f, [k]: value }));
+  };
 
   return (
     <section aria-label="Plan an event" className="rounded-3xl border border-violet/30 bg-violet/5 p-5">

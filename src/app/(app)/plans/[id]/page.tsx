@@ -20,7 +20,7 @@ export default function PlanPage({ params }: PageProps<"/plans/[id]">) {
       <Link href="/plans" className="text-sm text-muted-foreground hover:text-foreground">
         ← Plans
       </Link>
-      <Suspense fallback={<div className="mt-4 h-96 animate-pulse rounded-3xl bg-white/5" aria-label="Loading plan" />}>
+      <Suspense fallback={<div className="mt-4 h-96 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading plan" />}>
         <Plan params={params} />
       </Suspense>
     </div>
@@ -69,7 +69,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           {plan.tags.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Vibe tags">
               {plan.tags.map((t) => (
-                <li key={t} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs">
+                <li key={t} className="rounded-full border border-ink/10 bg-ink/5 px-2.5 py-0.5 text-xs">
                   {t}
                 </li>
               ))}
@@ -86,7 +86,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           </p>
 
           {!plan.cancelled && !past && (
-            <div className="mt-6 border-t border-white/5 pt-5">
+            <div className="mt-6 border-t border-ink/5 pt-5">
               {plan.isHost ? (
                 <HostControls planId={plan.id} />
               ) : (
@@ -127,7 +127,7 @@ async function Plan({ params }: { params: Promise<{ id: string }> }) {
           closed={plan.cancelled}
         />
       ) : (
-        <aside className="rounded-3xl border border-dashed border-white/15 p-8 text-center text-sm text-muted-foreground">
+        <aside className="rounded-3xl border border-dashed border-ink/15 p-8 text-center text-sm text-muted-foreground">
           <p className="font-heading text-base font-semibold text-foreground">The crew chat unlocks when you&apos;re in.</p>
           <p className="mx-auto mt-2 max-w-sm">
             Who&apos;s going and the exact meeting point stay private to the crew. Ask to join with a note about why you&apos;d be

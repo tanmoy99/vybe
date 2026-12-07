@@ -76,7 +76,7 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 pb-16 sm:px-6 md:grid-cols-[1.05fr_1fr] md:pt-20 md:pb-24">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-muted-foreground">
+          <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-ink/5 px-3 py-1 text-xs font-medium tracking-wide text-muted-foreground">
             <span className="size-1.5 rounded-full bg-blush" aria-hidden="true" />
             Private beta · Sydney
           </p>
@@ -102,7 +102,7 @@ export default function LandingPage() {
 
         <div className="relative mx-auto w-full max-w-[520px]">
           <OrbitField nodes={HERO_NODES} />
-          <figure className="glass absolute right-0 -bottom-6 w-[78%] max-w-xs rounded-2xl p-4 shadow-2xl shadow-black/40 sm:-right-4">
+          <figure className="glass absolute right-0 -bottom-6 w-[78%] max-w-xs rounded-2xl p-4 shadow-2xl shadow-black/10 dark:shadow-black/40 sm:-right-4">
             <figcaption className="sr-only">Example of a match panel</figcaption>
             <div className="flex items-center gap-3">
               <AvatarOrb hue="blush" className="size-10" />
@@ -110,7 +110,7 @@ export default function LandingPage() {
                 <p className="truncate font-heading font-semibold">CoastalDrifter</p>
                 <p className="text-xs text-muted-foreground">Nearby area · Friendship</p>
               </div>
-              <span className="ml-auto rounded-full bg-white/5 px-2 py-0.5 text-[10px] tracking-wider text-muted-foreground uppercase">
+              <span className="ml-auto rounded-full bg-ink/5 px-2 py-0.5 text-[10px] tracking-wider text-muted-foreground uppercase">
                 Example
               </span>
             </div>
@@ -153,7 +153,7 @@ export default function LandingPage() {
                   </dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {row.values.map((v) => (
-                      <span key={v} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-sm">
+                      <span key={v} className="rounded-full border border-ink/10 bg-ink/5 px-2.5 py-1 text-sm">
                         {v}
                       </span>
                     ))}
@@ -217,7 +217,7 @@ export default function LandingPage() {
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2">
           {PROMISES.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="rounded-3xl border border-white/8 bg-white/[0.02] p-6">
+            <li key={title} className="rounded-3xl border border-ink/8 bg-ink/[0.02] p-6">
               <Icon className="size-6 text-violet" aria-hidden="true" />
               <h3 className="mt-4 text-lg font-semibold">{title}</h3>
               <p className="mt-2 text-muted-foreground">{body}</p>

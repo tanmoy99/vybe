@@ -28,7 +28,7 @@ export function PrivacyForm({ settings }: { settings: Settings }) {
       <fieldset className="space-y-2">
         <legend className="font-heading text-base font-semibold">Visibility</legend>
         {TOGGLES.map((t) => (
-          <label key={t.name} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+          <label key={t.name} className="flex items-start gap-3 rounded-xl border border-ink/10 bg-ink/[0.03] p-4">
             <input type="checkbox" name={t.name} defaultChecked={Boolean(settings[t.name])} className="mt-1 size-4 accent-[var(--vybe-violet)]" />
             <span>
               <span className="block font-medium">{t.label}</span>

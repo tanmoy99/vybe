@@ -21,7 +21,7 @@ export default function RadarPage() {
       <p className="mt-2 max-w-2xl text-muted-foreground">
         Nearby people appear on the inner ring, wider Sydney further out. Approximate areas only, never distances.
       </p>
-      <Suspense fallback={<div className="mt-8 aspect-square max-w-[560px] animate-pulse rounded-full bg-white/5" aria-label="Loading" />}>
+      <Suspense fallback={<div className="mt-8 aspect-square max-w-[560px] animate-pulse rounded-full bg-ink/5" aria-label="Loading" />}>
         <Radar />
       </Suspense>
     </div>

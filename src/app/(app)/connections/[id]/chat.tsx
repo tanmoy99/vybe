@@ -93,7 +93,7 @@ export function Chat({
 
   return (
     <div className="-mt-4 flex h-[calc(100dvh-11rem)] flex-col md:h-[calc(100dvh-9rem)]">
-      <header className="flex items-center gap-3 border-b border-white/5 pb-3">
+      <header className="flex items-center gap-3 border-b border-ink/5 pb-3">
         <Button asChild variant="ghost" size="icon" aria-label="Back to connections">
           <Link href="/connections">
             <ArrowLeft aria-hidden="true" />
@@ -110,7 +110,7 @@ export function Chat({
               <MoreVertical aria-hidden="true" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="bottom" className="glass mx-auto max-w-md rounded-t-3xl border-white/10 pb-8">
+          <SheetContent side="bottom" className="glass mx-auto max-w-md rounded-t-3xl border-ink/10 pb-8">
             <SheetHeader>
               <SheetTitle>{peer.nickname}</SheetTitle>
               <SheetDescription>Safety options. They won&apos;t be notified.</SheetDescription>
@@ -190,10 +190,10 @@ export function Chat({
       </div>
 
       {closed ? (
-        <p className="rounded-2xl border border-white/10 p-4 text-center text-sm text-muted-foreground">This conversation has ended.</p>
+        <p className="rounded-2xl border border-ink/10 p-4 text-center text-sm text-muted-foreground">This conversation has ended.</p>
       ) : (
         <form
-          className="flex items-end gap-2 border-t border-white/5 pt-3"
+          className="flex items-end gap-2 border-t border-ink/5 pt-3"
           onSubmit={(e) => {
             e.preventDefault();
             send();

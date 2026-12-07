@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "World" };
 
 export default function WorldPage({ params }: PageProps<"/worlds/[slug]">) {
   return (
-    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-white/5" aria-label="Loading" />}>
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-ink/5" aria-label="Loading" />}>
       <World params={params} />
     </Suspense>
   );
@@ -64,7 +64,7 @@ async function World({ params }: { params: Promise<{ slug: string }> }) {
           People who share your {category.name.toLowerCase()} taste
         </h2>
         {!ready ? (
-          <p className="mt-3 rounded-2xl border border-dashed border-white/15 p-6 text-muted-foreground">
+          <p className="mt-3 rounded-2xl border border-dashed border-ink/15 p-6 text-muted-foreground">
             Open{" "}
             <Link href="/radar" className="text-violet underline-offset-4 hover:underline">
               Radar

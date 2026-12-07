@@ -34,7 +34,7 @@ const CREATE_OPTIONS = [
 function CreateSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="glass mx-auto max-w-md rounded-t-3xl border-white/10 pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <SheetContent side="bottom" className="glass mx-auto max-w-md rounded-t-3xl border-ink/10 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <SheetHeader>
           <SheetTitle>Create</SheetTitle>
           <SheetDescription>What do you want to do?</SheetDescription>
@@ -45,7 +45,7 @@ function CreateSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
               <Link
                 href={href}
                 onClick={() => onOpenChange(false)}
-                className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-violet/50 hover:bg-violet/10"
+                className="flex items-center gap-4 rounded-2xl border border-ink/10 bg-ink/[0.03] p-4 transition-colors hover:border-violet/50 hover:bg-violet/10"
               >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet to-blush text-background">
                   <Icon className="size-5" aria-hidden="true" />
@@ -98,7 +98,7 @@ function MobileList({ badges = {}, isActive }: Props & { isActive: IsActive }) {
     );
   };
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
       <ul className="mx-auto flex max-w-lg items-center justify-around">
         {item(home)}
         {item(discover)}
@@ -122,7 +122,7 @@ function MobileList({ badges = {}, isActive }: Props & { isActive: IsActive }) {
 
 function SideList({ badges = {}, isActive, footer }: Props & { isActive: IsActive; footer?: React.ReactNode }) {
   const [creating, setCreating] = useState(false);
-  const row = "flex h-12 w-full items-center gap-4 rounded-xl px-3 text-[15px] transition-colors hover:bg-white/5";
+  const row = "flex h-12 w-full items-center gap-4 rounded-xl px-3 text-[15px] transition-colors hover:bg-ink/5";
   return (
     <nav aria-label="Main" className="flex flex-1 flex-col">
       <ul className="space-y-1">

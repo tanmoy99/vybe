@@ -23,6 +23,11 @@ export type PanelPerson = {
 };
 
 /** Floating profile panel: world before face. Actions (connect, block, report) are passed in. */
+function notShared(person: PanelPerson) {
+  const shared = new Set(person.shared.map((s) => s.name));
+  return person.highlights.filter((h) => !shared.has(h.name));
+}
+
 export function PersonPanel({
   person,
   onOpenChange,
@@ -90,13 +95,13 @@ export function PersonPanel({
               </section>
             )}
 
-            {person.highlights.length > 0 && (
+            {notShared(person).length > 0 && (
               <section aria-labelledby="into-h" className="mt-6">
                 <h3 id="into-h" className="text-xs tracking-wider text-muted-foreground uppercase">
-                  Into
+                  Also into
                 </h3>
                 <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {person.highlights.map((h) => (
+                  {notShared(person).map((h) => (
                     <li key={h.name} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-sm" title={h.world}>
                       {h.name}
                     </li>

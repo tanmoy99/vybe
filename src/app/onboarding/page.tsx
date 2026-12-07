@@ -14,7 +14,7 @@ export default function OnboardingIndex() {
 
 async function Resume(): Promise<never> {
   const profile = await getMyProfile();
-  if (profile.onboarding_completed_at) redirect("/universe");
+  if (profile.onboarding_completed_at) redirect("/home");
   const step = ONBOARDING_STEPS[Math.min(profile.onboarding_step, ONBOARDING_STEPS.length - 1)];
   redirect(`/onboarding/${step.slug}`);
 }

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Bell } from "lucide-react";
+import { connection } from "next/server";
 import { getSessionUser } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 
 /** Header bell with unread count. Reads the session, so render inside <Suspense>. */
 export async function NotificationBell() {
+  await connection(); // the auth client checks token expiry against the clock
   const user = await getSessionUser();
   let count = 0;
   if (user) {

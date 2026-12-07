@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CheckCircle2, Circle, PauseCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DiscoverTabs } from "@/components/vybe/discover-tabs";
 import { DiscoveryExplorer } from "@/components/vybe/discovery-explorer";
 import { SuburbPicker } from "@/components/vybe/suburb-picker";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Radar" };
 export default function RadarPage() {
   return (
     <div>
+      <DiscoverTabs active="people" />
       <p className="text-sm font-medium tracking-[0.2em] text-violet uppercase">Radar</p>
       <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">People on your wavelength</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">

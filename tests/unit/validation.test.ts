@@ -57,9 +57,9 @@ describe("signUpSchema", () => {
 describe("safeNextPath", () => {
   it("allows same-origin paths and blocks open redirects", () => {
     expect(safeNextPath("/onboarding")).toBe("/onboarding");
-    expect(safeNextPath("https://evil.example")).toBe("/universe");
-    expect(safeNextPath("//evil.example")).toBe("/universe");
-    expect(safeNextPath("/\\evil.example")).toBe("/universe");
+    expect(safeNextPath("https://evil.example")).toBe("/home");
+    expect(safeNextPath("//evil.example")).toBe("/home");
+    expect(safeNextPath("/\\evil.example")).toBe("/home");
     expect(safeNextPath(undefined, "/x")).toBe("/x");
   });
 });

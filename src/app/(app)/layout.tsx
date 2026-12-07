@@ -1,47 +1,56 @@
 import { Suspense } from "react";
+import { LogOut } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/actions";
-import { Button } from "@/components/ui/button";
-import {
-  DesktopNav,
-  DesktopNavFallback,
-  MobileTabBar,
-  MobileTabBarFallback,
-  type AppNavHref,
-} from "@/components/vybe/app-nav";
+import { MobileTabBarFallback, SideNavFallback } from "@/components/vybe/app-nav";
 import { Logo } from "@/components/vybe/logo";
+import { MainMobileNav, MainSideNav } from "@/components/vybe/main-nav";
 import { BellLink, NotificationBell } from "@/components/vybe/notification-bell";
 
-// Tabs appear here as their pages ship, so navigation never leads to a dead end.
-const LIVE_TABS: AppNavHref[] = ["/universe", "/plans", "/radar", "/worlds", "/connections", "/me"];
-// Phones fit five tabs; the logo in the header already links to Universe.
-const MOBILE_TABS = LIVE_TABS.filter((t) => t !== "/universe");
+function SideFooter() {
+  return (
+    <div className="space-y-1 border-t border-white/5 pt-3">
+      <div className="flex items-center gap-1 px-1">
+        <Suspense fallback={<BellLink count={0} />}>
+          <NotificationBell />
+        </Suspense>
+        <span className="text-[15px] text-muted-foreground">Notifications</span>
+      </div>
+      <form action={signOutAction}>
+        <button type="submit" className="flex h-11 w-full items-center gap-4 rounded-xl px-3 text-[15px] text-muted-foreground hover:bg-white/5 hover:text-foreground">
+          <LogOut className="size-5" aria-hidden="true" /> Sign out
+        </button>
+      </form>
+    </div>
+  );
+}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-white/5 bg-background/75 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Logo href="/universe" />
-          <Suspense fallback={<DesktopNavFallback items={LIVE_TABS} />}>
-            <DesktopNav items={LIVE_TABS} />
+    <div className="min-h-dvh md:pl-64">
+      {/* Desktop and tablet: Instagram-style left sidebar. */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/5 bg-background/80 px-3 py-6 backdrop-blur-md md:flex">
+        <Logo href="/home" className="mb-8 px-3" />
+        <Suspense fallback={<SideNavFallback footer={<SideFooter />} />}>
+          <MainSideNav footer={<SideFooter />} />
+        </Suspense>
+      </aside>
+
+      {/* Phones: slim top bar with the logo and notifications. */}
+      <header className="sticky top-0 z-30 border-b border-white/5 bg-background/85 backdrop-blur-xl md:hidden">
+        <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
+          <Logo href="/home" />
+          <Suspense fallback={<BellLink count={0} />}>
+            <NotificationBell />
           </Suspense>
-          <div className="flex items-center gap-1">
-            <Suspense fallback={<BellLink count={0} />}>
-              <NotificationBell />
-            </Suspense>
-            <form action={signOutAction}>
-              <Button type="submit" variant="ghost" size="sm" className="h-10">
-                Sign out
-              </Button>
-            </form>
-          </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-28 sm:px-6 sm:pt-12 md:pb-16">
+
+      <main id="main" className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 sm:px-6 md:pt-10 md:pb-16">
         {children}
       </main>
-      <Suspense fallback={<MobileTabBarFallback items={MOBILE_TABS} />}>
-        <MobileTabBar items={MOBILE_TABS} />
+
+      <Suspense fallback={<MobileTabBarFallback />}>
+        <MainMobileNav />
       </Suspense>
     </div>
   );

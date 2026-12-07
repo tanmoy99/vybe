@@ -97,7 +97,7 @@ export async function magicLinkAction(_prev: FormState, formData: FormData): Pro
   // shouldCreateUser: false. New accounts must go through sign-up and its age gate.
   const { error } = await supabase.auth.signInWithOtp({
     email: parsed.data.email,
-    options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl()}/auth/confirm?next=/universe` },
+    options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl()}/auth/confirm?next=/home` },
   });
   if (error?.status === 429) return { message: "Too many attempts. Please wait a minute and try again." };
   return { ok: true, message: "If that email has a VYBE account, a sign-in link is on its way." };
@@ -132,7 +132,7 @@ export async function updatePasswordAction(_prev: FormState, formData: FormData)
     if (error.code === "weak_password") return { fieldErrors: { password: [error.message] } };
     return { message: "We couldn't update your password. Please request a new reset link." };
   }
-  redirect("/universe");
+  redirect("/home");
 }
 
 export async function signOutAction() {

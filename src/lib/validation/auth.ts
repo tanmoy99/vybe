@@ -44,7 +44,7 @@ export const updatePasswordSchema = z
   .refine((v) => v.password === v.confirm, { message: "Passwords don't match.", path: ["confirm"] });
 
 /** Only allow same-origin relative redirects (prevents open redirects). */
-export function safeNextPath(next: unknown, fallback = "/universe") {
+export function safeNextPath(next: unknown, fallback = "/home") {
   if (typeof next !== "string") return fallback;
   if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
   return next;

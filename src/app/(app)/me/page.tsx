@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, EyeOff, Lock, Pencil } from "lucide-react";
+import { ChevronRight, EyeOff, Lock, LogOut, Pencil } from "lucide-react";
+import { signOutAction } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 import { AvatarOrb } from "@/components/vybe/avatar-orb";
 import { DnaWave } from "@/components/vybe/dna-wave";
@@ -20,6 +21,7 @@ export default function MyVybePage() {
 }
 
 const MORE_LINKS = [
+  { href: "/plans?view=mine", label: "My plans", description: "Plans you're hosting, in, or waiting to hear back on." },
   { href: "/me/interests", label: "Edit my interests", description: "Add, remove or hide anything in your VYBE DNA." },
   { href: "/me/privacy", label: "Privacy controls", description: "Home area, discovery radius, pause and visibility." },
   { href: "/notifications", label: "Notifications", description: "Requests, matches and messages." },
@@ -140,6 +142,12 @@ async function MyVybe() {
           ))}
         </ul>
       </nav>
+
+      <form action={signOutAction}>
+        <Button type="submit" variant="ghost" className="w-full text-muted-foreground">
+          <LogOut aria-hidden="true" /> Sign out
+        </Button>
+      </form>
     </div>
   );
 }

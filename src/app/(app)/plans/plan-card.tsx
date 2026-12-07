@@ -2,12 +2,13 @@ import Link from "next/link";
 import { CalendarDays, MapPin, Sparkles, Users } from "lucide-react";
 import type { PlanItem } from "@/lib/plans";
 import { planKind } from "@/lib/plan-kinds";
+import { formatLocal } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 const STATUS_LABEL = { in: "You're in", requested: "Requested", declined: null, left: null } as const;
 
 export function formatPlanTime(iso: string) {
-  return new Date(iso).toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  return formatLocal(iso, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 }
 
 export function PlanCard({ plan }: { plan: PlanItem }) {

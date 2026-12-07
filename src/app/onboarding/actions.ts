@@ -126,5 +126,5 @@ export async function saveVibeAction(_prev: FormState, formData: FormData): Prom
       message: step ? `One earlier step still needs an answer. Please go back to "${step}".` : SAVE_FAILED.message,
     };
   }
-  redirect("/plans?welcome=1");
+  redirect("/home?welcome=1");
 }

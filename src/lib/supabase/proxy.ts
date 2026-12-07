@@ -2,7 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabasePublicEnv } from "@/lib/env";
 
-const PROTECTED_PREFIXES = ["/onboarding", "/universe", "/radar", "/worlds", "/connections", "/me", "/settings", "/admin"];
+const PROTECTED_PREFIXES = [
+  "/onboarding", "/home", "/discover", "/universe", "/plans", "/radar", "/worlds", "/communities", "/events",
+  "/connections", "/notifications", "/me", "/settings", "/admin",
+];
 const AUTH_PAGES = ["/login", "/signup"];
 
 /**
@@ -43,7 +46,7 @@ export async function updateSession(request: NextRequest) {
 
   if (signedIn && AUTH_PAGES.includes(pathname)) {
     const home = request.nextUrl.clone();
-    home.pathname = "/universe";
+    home.pathname = "/home";
     home.search = "";
     return withCookies(NextResponse.redirect(home), response);
   }

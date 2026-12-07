@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CalendarDays, Users } from "lucide-react";
+import { DiscoverTabs } from "@/components/vybe/discover-tabs";
 import { Button } from "@/components/ui/button";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
 import { listCommunities } from "@/lib/communities";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Worlds" };
 export default function WorldsPage() {
   return (
     <div>
+      <DiscoverTabs active="communities" />
       <p className="text-sm font-medium tracking-[0.2em] text-violet uppercase">Worlds</p>
       <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Taste Galaxy</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
@@ -74,7 +76,7 @@ async function Worlds() {
         </ul>
       </section>
 
-      <section aria-labelledby="communities-h">
+      <section id="communities" aria-labelledby="communities-h" className="scroll-mt-20">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="communities-h" className="text-2xl font-semibold">

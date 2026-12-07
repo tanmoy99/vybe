@@ -17,15 +17,30 @@ export function SuburbPicker({ current, onSaved }: { current: { name: string } |
   const inputId = useId();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SuburbOption[]>([]);
+  // The query the current results belong to, so "no matches" only shows once a search has finished.
+  const [searched, setSearched] = useState("");
   const [selected, setSelected] = useState<(SuburbOption & { source: "manual" | "browser_suggested" }) | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [locating, setLocating] = useState(false);
   const [saving, startSaving] = useTransition();
 
+  const trimmed = query.trim();
+  const partialPostcode = /^\d{1,3}$/.test(trimmed);
+
   useEffect(() => {
-    if (query.trim().length < 2) return;
-    const t = setTimeout(async () => setResults(await searchSuburbsAction(query)), 250);
-    return () => clearTimeout(t);
+    const q = query.trim();
+    if (q.length < 2 || /^\d{1,3}$/.test(q)) return;
+    let stale = false;
+    const t = setTimeout(async () => {
+      const found = await searchSuburbsAction(q).catch(() => []);
+      if (stale) return;
+      setResults(found);
+      setSearched(q);
+    }, 250);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
   }, [query]);
 
   function locate() {
@@ -35,17 +50,43 @@ export function SuburbPicker({ current, onSaved }: { current: { name: string } |
     }
     setLocating(true);
     setMessage(null);
+    let settled = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(giveUp);
+      setLocating(false);
+      fn();
+    };
+    // The browser's own timeout doesn't start until the permission prompt is answered, so an
+    // ignored or hidden prompt would otherwise spin forever.
+    const giveUp = setTimeout(
+      () => finish(() => setMessage({ ok: false, text: "Couldn't get your location. Search by suburb or postcode instead." })),
+      20_000,
+    );
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const s = await suggestSuburbAction(pos.coords.latitude, pos.coords.longitude);
-        setLocating(false);
-        if (s) setSelected({ ...s, source: "browser_suggested" });
-        else setMessage({ ok: false, text: "We couldn't match that location to a NSW suburb. Search instead." });
+        try {
+          const s = await suggestSuburbAction(pos.coords.latitude, pos.coords.longitude);
+          finish(() =>
+            s
+              ? setSelected({ ...s, source: "browser_suggested" })
+              : setMessage({ ok: false, text: "We couldn't match that location to a NSW suburb. Search instead." }),
+          );
+        } catch {
+          finish(() => setMessage({ ok: false, text: "Something went wrong. Search by suburb or postcode instead." }));
+        }
       },
-      () => {
-        setLocating(false);
-        setMessage({ ok: false, text: "Location permission was declined. That's fine; search instead." });
-      },
+      (err) =>
+        finish(() =>
+          setMessage({
+            ok: false,
+            text:
+              err.code === err.PERMISSION_DENIED
+                ? "Location is blocked for this site. Allow it in your browser, or search by suburb or postcode."
+                : "Couldn't get your location. Search by suburb or postcode instead.",
+          }),
+        ),
       { enableHighAccuracy: false, maximumAge: 600_000, timeout: 15_000 },
     );
   }
@@ -80,12 +121,16 @@ export function SuburbPicker({ current, onSaved }: { current: { name: string } |
           id={inputId}
           type="search"
           autoComplete="off"
-          placeholder="Start typing, e.g. Yagoona"
+          placeholder="Suburb or postcode, e.g. Yagoona or 2191"
+          inputMode="search"
           value={query}
           onChange={(e) => {
             setQuery(e.currentTarget.value);
             setSelected(null);
-            if (e.currentTarget.value.trim().length < 2) setResults([]);
+            if (e.currentTarget.value.trim().length < 2) {
+              setResults([]);
+              setSearched("");
+            }
           }}
           aria-controls={`${inputId}-results`}
         />
@@ -98,12 +143,19 @@ export function SuburbPicker({ current, onSaved }: { current: { name: string } |
                   onClick={() => setSelected({ ...s, source: "manual" })}
                   className="flex min-h-11 w-full items-center justify-between px-4 text-left text-sm hover:bg-white/5"
                 >
-                  <span>{s.name}</span>
+                  <span>
+                    {s.name}
+                    {s.postcodes.length > 0 && <span className="ml-2 text-muted-foreground">{s.postcodes.join(", ")}</span>}
+                  </span>
                   <span className="text-xs text-muted-foreground">{s.inSydney ? "Greater Sydney" : s.state}</span>
                 </button>
               </li>
             ))}
           </ul>
+        )}
+        {partialPostcode && <p className="text-sm text-muted-foreground">Type all 4 digits of your postcode.</p>}
+        {!partialPostcode && !selected && searched === trimmed && trimmed.length >= 2 && results.length === 0 && (
+          <p className="text-sm text-muted-foreground">No NSW suburbs match &ldquo;{trimmed}&rdquo;. Check the spelling or try your postcode.</p>
         )}
       </div>
 

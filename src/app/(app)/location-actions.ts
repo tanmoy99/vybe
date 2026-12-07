@@ -5,23 +5,22 @@ import { z } from "zod";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
 
-export type SuburbOption = { id: number; name: string; state: string; inSydney: boolean };
+export type SuburbOption = { id: number; name: string; state: string; inSydney: boolean; postcodes: string[] };
 
+/** Search by suburb name prefix ("Belf") or by a full 4-digit postcode ("2191"). */
 export async function searchSuburbsAction(query: string): Promise<SuburbOption[]> {
   await requireOnboardedProfile();
-  const q = query.trim().replace(/[%_\\]/g, "");
+  const q = query.trim().replace(/[%_\\,()]/g, "");
   if (q.length < 2 || q.length > 50) return [];
+  const isPostcode = /^\d{4}$/.test(q);
+  if (/^\d+$/.test(q) && !isPostcode) return [];
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("suburbs")
-    .select("id, name, state, region_code")
-    .ilike("name", `${q}%`)
-    .order("name")
-    .limit(20);
+  const base = supabase.from("suburbs").select("id, name, state, region_code, postcodes");
+  const { data } = await (isPostcode ? base.contains("postcodes", [q]) : base.ilike("name", `${q}%`)).order("name").limit(20);
   return (data ?? [])
-    .map((s) => ({ id: s.id, name: s.name, state: s.state, inSydney: s.region_code === "1GSYD" }))
+    .map((s) => ({ id: s.id, name: s.name, state: s.state, inSydney: s.region_code === "1GSYD", postcodes: s.postcodes ?? [] }))
     .sort((a, b) => Number(b.inSydney) - Number(a.inSydney))
-    .slice(0, 8);
+    .slice(0, isPostcode ? 20 : 8);
 }
 
 const pointSchema = z.object({ lat: z.number().min(-44).max(-9), lon: z.number().min(112).max(154) });
@@ -34,7 +33,7 @@ export async function suggestSuburbAction(lat: number, lon: number): Promise<Sub
   const supabase = await createClient();
   const { data } = await supabase.rpc("suggest_suburb", { lat: parsed.data.lat, lon: parsed.data.lon });
   const s = data?.[0];
-  return s ? { id: s.id, name: s.name, state: s.state, inSydney: false } : null;
+  return s ? { id: s.id, name: s.name, state: s.state, inSydney: false, postcodes: [] } : null;
 }
 
 export async function setHomeSuburbAction(

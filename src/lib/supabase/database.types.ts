@@ -1460,6 +1460,7 @@ export type Database = {
           id: number
           name: string
           postcode: string | null
+          postcodes: string[]
           region_code: string | null
           sal_code: string
           source: string
@@ -1472,6 +1473,7 @@ export type Database = {
           id?: number
           name: string
           postcode?: string | null
+          postcodes?: string[]
           region_code?: string | null
           sal_code: string
           source?: string
@@ -1483,6 +1485,7 @@ export type Database = {
           id?: number
           name?: string
           postcode?: string | null
+          postcodes?: string[]
           region_code?: string | null
           sal_code?: string
           source?: string
@@ -1868,6 +1871,7 @@ export type Database = {
         Args: { required: Database["public"]["Enums"]["app_role"] }
         Returns: boolean
       }
+      import_postcodes: { Args: { features: Json }; Returns: number }
       import_region: {
         Args: { geometry: Json; p_code: string; p_name: string }
         Returns: undefined

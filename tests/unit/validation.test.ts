@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ageInYears, isAdult } from "@/lib/age";
 import { safeNextPath, signUpSchema } from "@/lib/validation/auth";
-import { identitySchema, intentionsSchema, languagesSchema, nicknameSchema } from "@/lib/validation/onboarding";
+import { identitySchema, intentionsSchema, nicknameSchema, vibeSchema } from "@/lib/validation/onboarding";
 
 const today = new Date(Date.UTC(2026, 9, 30)); // 2026-10-30
 
@@ -73,8 +73,8 @@ describe("onboarding schemas", () => {
   });
 
   it("only keeps a self-description when gender is 'other'", () => {
-    expect(identitySchema.parse({ nickname: "Nova_1", gender: "woman", genderSelfDescription: "x" }).genderSelfDescription).toBeNull();
-    expect(identitySchema.parse({ nickname: "Nova_1", gender: "other", genderSelfDescription: "Genderfluid" }).genderSelfDescription).toBe("Genderfluid");
+    expect(identitySchema.parse({ nickname: "Nova_1", gender: "woman", genderSelfDescription: "x", languages: ["en"] }).genderSelfDescription).toBeNull();
+    expect(identitySchema.parse({ nickname: "Nova_1", gender: "other", genderSelfDescription: "Genderfluid", languages: ["en"] }).genderSelfDescription).toBe("Genderfluid");
   });
 
   it("dating intent requires dating genders; friendship clears them", () => {
@@ -88,10 +88,17 @@ describe("onboarding schemas", () => {
     expect(intentionsSchema.safeParse({ intent: "friendship", ageMin: 40, ageMax: 30 }).success).toBe(false);
   });
 
-  it("languages must be unique, 1 to 12", () => {
-    const en = { code: "en", proficiency: "fluent", prefersChatting: true } as const;
-    expect(languagesSchema.safeParse({ languages: [en], multilingualOk: true }).success).toBe(true);
-    expect(languagesSchema.safeParse({ languages: [], multilingualOk: true }).success).toBe(false);
-    expect(languagesSchema.safeParse({ languages: [en, en], multilingualOk: true }).success).toBe(false);
+  it("identity needs 1 to 12 languages and de-duplicates them", () => {
+    const base = { nickname: "Nova_1", gender: "woman" };
+    expect(identitySchema.parse({ ...base, languages: ["en", "bn", "en"] }).languages).toEqual(["en", "bn"]);
+    expect(identitySchema.safeParse({ ...base, languages: [] }).success).toBe(false);
+    expect(identitySchema.safeParse({ ...base, languages: ["EN!"] }).success).toBe(false);
+  });
+
+  it("vibe step needs 5+ interests and both quick answers", () => {
+    const answers = { socialEnergy: "ambivert", conversationDepth: "both" };
+    expect(vibeSchema.safeParse({ interests: ["1", "2", "3", "4", "5"], ...answers }).success).toBe(true);
+    expect(vibeSchema.safeParse({ interests: [1, 2, 3, 4], ...answers }).success).toBe(false);
+    expect(vibeSchema.safeParse({ interests: [1, 2, 3, 4, 5], socialEnergy: "ambivert" }).success).toBe(false);
   });
 });

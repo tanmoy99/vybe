@@ -20,6 +20,11 @@ export const identitySchema = z
     nickname: nicknameSchema,
     gender: z.enum(GENDERS, "Choose the option that fits you best."),
     genderSelfDescription: z.string().trim().max(40, "Use 40 characters or fewer.").optional(),
+    languages: z
+      .array(z.string().regex(/^[a-z]{2,3}$/))
+      .min(1, "Pick at least one language you speak.")
+      .max(12, "You can add up to 12 languages.")
+      .transform((l) => [...new Set(l)]),
   })
   .transform((v) => ({
     ...v,
@@ -43,35 +48,17 @@ export const intentionsSchema = z
     datingGenders: v.intent === "dating" || v.intent === "both" ? [...new Set(v.datingGenders)] : [],
   }));
 
-export const languagesSchema = z.object({
-  languages: z
-    .array(
-      z.object({
-        code: z.string().regex(/^[a-z]{2,3}$/),
-        proficiency: z.enum(PROFICIENCIES),
-        prefersChatting: z.boolean(),
-      }),
-    )
-    .min(1, "Add at least one language.")
-    .max(12, "You can add up to 12 languages.")
-    .refine((l) => new Set(l.map((x) => x.code)).size === l.length, "Each language can only be added once."),
-  multilingualOk: z.boolean(),
-});
-
-export const energySchema = z.object({
+/** The last step: quick-pick interests plus the two "this or that" questions onboarding needs. */
+export const vibeSchema = z.object({
+  interests: z.array(z.coerce.number().int().positive()).min(5, "Pick at least 5 things you're into.").max(40),
   socialEnergy: z.enum(["introvert", "ambivert", "extrovert"], "Pick one."),
   conversationDepth: z.enum(["deep", "light", "both"], "Pick one."),
-  planningStyle: z.enum(["spontaneous", "organised", "mix"], "Pick one."),
-  chronotype: z.enum(["morning", "night", "flexible"], "Pick one."),
-  messageFrequency: z.enum(["often", "daily", "relaxed"], "Pick one."),
-  groupSize: z.enum(["one_on_one", "small_group", "large_group", "any"], "Pick one."),
 });
 
 export const ONBOARDING_STEPS = [
-  { slug: "identity", title: "You, anonymously" },
+  { slug: "identity", title: "You" },
   { slug: "intentions", title: "What you're here for" },
-  { slug: "languages", title: "Your languages" },
-  { slug: "energy", title: "Your social energy" },
+  { slug: "vibe", title: "Your vibes" },
 ] as const;
 
 export type OnboardingSlug = (typeof ONBOARDING_STEPS)[number]["slug"];

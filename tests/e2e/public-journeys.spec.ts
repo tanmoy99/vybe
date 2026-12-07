@@ -35,7 +35,7 @@ test.describe("public site", () => {
 
 test.describe("auth guards and validation", () => {
   test("protected routes redirect signed-out visitors to log in", async ({ page }) => {
-    for (const path of ["/onboarding", "/onboarding/languages", "/universe"]) {
+    for (const path of ["/onboarding", "/onboarding/vibe", "/universe"]) {
       await page.goto(path);
       await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(path).replace(/\//g, "%2F")}`));
     }

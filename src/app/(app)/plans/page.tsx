@@ -39,8 +39,9 @@ export default function PlansPage({ searchParams }: PageProps<"/plans">) {
 const VALID = new Set<string>(PLAN_KINDS.map((k) => k.id));
 
 async function Plans({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireOnboardedProfile();
+  const profile = await requireOnboardedProfile();
   const sp = await searchParams;
+  const welcome = sp.welcome === "1";
   const kind = typeof sp.kind === "string" && VALID.has(sp.kind) ? sp.kind : undefined;
   const mine = sp.view === "mine";
   const plans = await getPlans({ kind: mine ? undefined : kind, mine });
@@ -53,6 +54,19 @@ async function Plans({ searchParams }: { searchParams: Promise<Record<string, st
 
   return (
     <div className="mt-8">
+      {welcome && (
+        <section className="mb-6 rounded-3xl border border-violet/40 bg-gradient-to-br from-violet/20 to-blush/10 p-5" aria-labelledby="welcome-h">
+          <h2 id="welcome-h" className="font-heading text-xl font-semibold">
+            You&apos;re in, {profile.nickname}! 🎉
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Here&apos;s what people are up to. Tap a plan to ask to join, or start your own. Want to see who&apos;s nearby?{" "}
+            <Link href="/radar" className="text-violet hover:underline">
+              Set your area to unlock Radar →
+            </Link>
+          </p>
+        </section>
+      )}
       <nav aria-label="Filter plans" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
         <Link href="/plans" className={chip(!kind && !mine)} aria-current={!kind && !mine ? "page" : undefined}>
           All

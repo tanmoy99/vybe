@@ -10,9 +10,12 @@ export function OnboardingProgress() {
   if (current < 0) return null;
   return (
     <nav aria-label="Onboarding progress">
-      <p className="text-sm text-muted-foreground">
-        Step {current + 1} of {ONBOARDING_STEPS.length}
-        <span className="sr-only">: {ONBOARDING_STEPS[current].title}</span>
+      <p className="flex justify-between text-sm text-muted-foreground">
+        <span>
+          Step {current + 1} of {ONBOARDING_STEPS.length}
+          <span className="sr-only">: {ONBOARDING_STEPS[current].title}</span>
+        </span>
+        <span>{current === ONBOARDING_STEPS.length - 1 ? "Last one!" : "About a minute"}</span>
       </p>
       <ol className="mt-2 flex gap-1.5">
         {ONBOARDING_STEPS.map((step, i) => (

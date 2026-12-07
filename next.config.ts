@@ -36,6 +36,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Old onboarding steps (merged into the 3-step flow) resume wherever the member left off.
+  async redirects() {
+    return [
+      { source: "/onboarding/languages", destination: "/onboarding", permanent: false },
+      { source: "/onboarding/energy", destination: "/onboarding", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

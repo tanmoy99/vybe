@@ -13,11 +13,24 @@ export async function guardStep(slug: OnboardingSlug) {
   return profile;
 }
 
-export function StepFrame({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
+export function StepFrame({
+  emoji,
+  title,
+  intro,
+  children,
+}: {
+  emoji: string;
+  title: string;
+  intro: string;
+  children: React.ReactNode;
+}) {
   return (
     <>
-      <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
-      <p className="mt-3 text-muted-foreground">{intro}</p>
+      <p className="text-5xl motion-safe:animate-[bounce_1s_ease-out_1]" aria-hidden="true">
+        {emoji}
+      </p>
+      <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">{title}</h1>
+      <p className="mt-2 text-muted-foreground">{intro}</p>
       <div className="mt-8">{children}</div>
     </>
   );

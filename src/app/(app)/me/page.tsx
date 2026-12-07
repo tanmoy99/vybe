@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { DnaWave } from "@/components/vybe/dna-wave";
 import { PersonAvatar } from "@/components/vybe/person-avatar";
 import { ThemeToggle } from "@/components/vybe/theme";
+import { isAdmin } from "@/lib/admin";
+import { adminPublicPath } from "@/lib/admin-path";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
 import { getFace } from "@/lib/faces";
 import { HUE_DOT } from "@/lib/hue";
@@ -32,7 +34,12 @@ const MORE_LINKS = [
 
 async function MyVybe() {
   const profile = await requireOnboardedProfile();
-  const [dna, face] = await Promise.all([getMyDna(profile.id), getFace(profile.id)]);
+  const [dna, face, admin] = await Promise.all([getMyDna(profile.id), getFace(profile.id), isAdmin()]);
+  // Only admins are ever sent the console's secret address.
+  const adminHref = admin ? adminPublicPath() : null;
+  const links = adminHref
+    ? [...MORE_LINKS, { href: adminHref, label: "Admin console", description: "Members, sign-ups, feature usage and reports. Only you can see this." }]
+    : MORE_LINKS;
   const total = dna.reduce((n, s) => n + s.items.length, 0);
 
   return (
@@ -137,7 +144,7 @@ async function MyVybe() {
 
       <nav aria-label="My VYBE settings">
         <ul className="divide-y divide-ink/5 overflow-hidden rounded-3xl border border-ink/8 bg-card">
-          {MORE_LINKS.map((link) => (
+          {links.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-ink/[0.03]">
                 <span className="flex-1">

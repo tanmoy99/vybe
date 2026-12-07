@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { ADMIN_INTERNAL_PATH, adminPublicPath } from "@/lib/admin-path";
 import { supabasePublicEnv } from "@/lib/env";
 
 const PROTECTED_PREFIXES = [
@@ -14,7 +15,9 @@ const AUTH_PAGES = ["/login", "/signup"];
  * server action re-checks the user through the DAL (src/lib/auth/dal.ts).
  */
 export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const target = adminRewrite(request);
+  const pass = () => (target ? NextResponse.rewrite(target, { request }) : NextResponse.next({ request }));
+  let response = pass();
   const { url, key } = supabasePublicEnv();
 
   const supabase = createServerClient(url, key, {
@@ -24,7 +27,7 @@ export async function updateSession(request: NextRequest) {
       },
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = pass();
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         Object.entries(headers).forEach(([header, value]) => response.headers.set(header, value));
       },
@@ -52,6 +55,19 @@ export async function updateSession(request: NextRequest) {
   }
 
   return response;
+}
+
+/**
+ * The secret admin path shows the internal console; the internal path itself shows "not found",
+ * so the console can only be reached through the secret.
+ */
+function adminRewrite(request: NextRequest): URL | null {
+  const { pathname, search } = request.nextUrl;
+  const isInternal = pathname === ADMIN_INTERNAL_PATH || pathname.startsWith(`${ADMIN_INTERNAL_PATH}/`);
+  if (isInternal) return new URL("/_not-found-admin", request.url);
+  const secret = adminPublicPath();
+  if (secret && pathname === secret) return new URL(`${ADMIN_INTERNAL_PATH}${search}`, request.url);
+  return null;
 }
 
 function withCookies(target: NextResponse, source: NextResponse) {

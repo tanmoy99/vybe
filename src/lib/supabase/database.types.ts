@@ -1834,9 +1834,62 @@ export type Database = {
         }
         Returns: string
       }
+      admin_activity: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          at: string
+          feature: string
+          user_id: string
+        }[]
+      }
+      admin_last_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          last_seen: string
+          user_id: string
+        }[]
+      }
+      admin_members: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string }
+        Returns: {
+          age: number
+          area: string
+          connections: number
+          email: string
+          gender: string
+          id: string
+          intent: string
+          interests: number
+          is_admin: boolean
+          joined_at: string
+          last_seen: string
+          messages: number
+          nickname: string
+          onboarded: boolean
+          photos: number
+          plans: number
+          status: string
+          total: number
+        }[]
+      }
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_reports: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          details: string
+          id: string
+          reason: string
+          reported: string
+          reporter: string
+          status: string
+          target_type: string
+        }[]
+      }
       age_in_years: { Args: { dob: string }; Returns: number }
       am_i_plan_crew: { Args: { p_plan: string }; Returns: boolean }
       are_matched: { Args: { a: string; b: string }; Returns: boolean }
+      assert_admin: { Args: Record<PropertyKey, never>; Returns: undefined }
       block_user: { Args: { p_user: string }; Returns: undefined }
       can_i_message: { Args: { conv: string }; Returns: boolean }
       can_message: { Args: { conv: string; uid: string }; Returns: boolean }

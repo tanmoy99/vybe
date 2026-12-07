@@ -12,7 +12,9 @@ import { Logo } from "@/components/vybe/logo";
 import { BellLink, NotificationBell } from "@/components/vybe/notification-bell";
 
 // Tabs appear here as their pages ship, so navigation never leads to a dead end.
-const LIVE_TABS: AppNavHref[] = ["/universe", "/radar", "/connections", "/me"];
+const LIVE_TABS: AppNavHref[] = ["/universe", "/plans", "/radar", "/worlds", "/connections", "/me"];
+// Phones fit five tabs; the logo in the header already links to Universe.
+const MOBILE_TABS = LIVE_TABS.filter((t) => t !== "/universe");
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -38,8 +40,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-28 sm:px-6 sm:pt-12 md:pb-16">
         {children}
       </main>
-      <Suspense fallback={<MobileTabBarFallback items={LIVE_TABS} />}>
-        <MobileTabBar items={LIVE_TABS} />
+      <Suspense fallback={<MobileTabBarFallback items={MOBILE_TABS} />}>
+        <MobileTabBar items={MOBILE_TABS} />
       </Suspense>
     </div>
   );

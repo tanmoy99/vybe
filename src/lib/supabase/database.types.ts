@@ -77,6 +77,251 @@ export type Database = {
           },
         ]
       }
+      comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          hidden_at: string | null
+          hidden_by: string | null
+          id: string
+          post_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          hidden_at?: string | null
+          hidden_by?: string | null
+          id?: string
+          post_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          hidden_at?: string | null
+          hidden_by?: string | null
+          id?: string
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_hidden_by_fkey"
+            columns: ["hidden_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comments_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      communities: {
+        Row: {
+          created_at: string
+          description: string | null
+          hue: string
+          id: string
+          interest_category_id: number | null
+          is_active: boolean
+          kind: Database["public"]["Enums"]["community_kind"]
+          member_count: number
+          name: string
+          rules: string[]
+          slug: string
+          tagline: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          hue?: string
+          id?: string
+          interest_category_id?: number | null
+          is_active?: boolean
+          kind: Database["public"]["Enums"]["community_kind"]
+          member_count?: number
+          name: string
+          rules?: string[]
+          slug: string
+          tagline?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          hue?: string
+          id?: string
+          interest_category_id?: number | null
+          is_active?: boolean
+          kind?: Database["public"]["Enums"]["community_kind"]
+          member_count?: number
+          name?: string
+          rules?: string[]
+          slug?: string
+          tagline?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communities_interest_category_id_fkey"
+            columns: ["interest_category_id"]
+            isOneToOne: false
+            referencedRelation: "interest_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_bans: {
+        Row: {
+          banned_by: string | null
+          community_id: string
+          created_at: string
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          banned_by?: string | null
+          community_id: string
+          created_at?: string
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          banned_by?: string | null
+          community_id?: string
+          created_at?: string
+          reason?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_bans_banned_by_fkey"
+            columns: ["banned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_bans_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_members: {
+        Row: {
+          community_id: string
+          joined_at: string
+          role: Database["public"]["Enums"]["community_role"]
+          user_id: string
+        }
+        Insert: {
+          community_id: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["community_role"]
+          user_id: string
+        }
+        Update: {
+          community_id?: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["community_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_members_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_posts: {
+        Row: {
+          author_id: string
+          body: string
+          community_id: string
+          created_at: string
+          hidden_at: string | null
+          hidden_by: string | null
+          id: string
+          is_anonymous: boolean
+          kind: Database["public"]["Enums"]["post_kind"]
+        }
+        Insert: {
+          author_id: string
+          body: string
+          community_id: string
+          created_at?: string
+          hidden_at?: string | null
+          hidden_by?: string | null
+          id?: string
+          is_anonymous?: boolean
+          kind?: Database["public"]["Enums"]["post_kind"]
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          community_id?: string
+          created_at?: string
+          hidden_at?: string | null
+          hidden_by?: string | null
+          id?: string
+          is_anonymous?: boolean
+          kind?: Database["public"]["Enums"]["post_kind"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_posts_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_posts_hidden_by_fkey"
+            columns: ["hidden_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       connection_requests: {
         Row: {
           created_at: string
@@ -236,6 +481,99 @@ export type Database = {
           {
             foreignKeyName: "discovery_requests_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_participants: {
+        Row: {
+          created_at: string
+          event_id: string
+          status: Database["public"]["Enums"]["rsvp_status"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          status?: Database["public"]["Enums"]["rsvp_status"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          status?: Database["public"]["Enums"]["rsvp_status"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          area_label: string
+          cancelled_at: string | null
+          capacity: number | null
+          community_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          id: string
+          starts_at: string
+          title: string
+        }
+        Insert: {
+          area_label: string
+          cancelled_at?: string | null
+          capacity?: number | null
+          community_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          starts_at: string
+          title: string
+        }
+        Update: {
+          area_label?: string
+          cancelled_at?: string | null
+          capacity?: number | null
+          community_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          starts_at?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -465,6 +803,64 @@ export type Database = {
           },
         ]
       }
+      moderation_actions: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          moderator_id: string | null
+          reason: string | null
+          report_id: string | null
+          target_id: string | null
+          target_type: string | null
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          moderator_id?: string | null
+          reason?: string | null
+          report_id?: string | null
+          target_id?: string | null
+          target_type?: string | null
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          moderator_id?: string | null
+          reason?: string | null
+          report_id?: string | null
+          target_id?: string | null
+          target_type?: string | null
+          target_user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_actions_moderator_id_fkey"
+            columns: ["moderator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_preferences: {
         Row: {
           community_activity: boolean
@@ -534,6 +930,105 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plan_messages: {
+        Row: {
+          body: string
+          created_at: string
+          hidden_at: string | null
+          id: string
+          plan_id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          plan_id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          plan_id?: string
+          sender_id?: string
+        }
+        Relationships: []
+      }
+      poll_options: {
+        Row: {
+          id: string
+          label: string
+          position: number
+          post_id: string
+        }
+        Insert: {
+          id?: string
+          label: string
+          position: number
+          post_id: string
+        }
+        Update: {
+          id?: string
+          label?: string
+          position?: number
+          post_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_options_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      poll_votes: {
+        Row: {
+          created_at: string
+          option_id: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          option_id: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          option_id?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "poll_votes_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "poll_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "poll_votes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "poll_votes_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -653,6 +1148,42 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          post_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reactions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       regions: {
         Row: {
@@ -1070,10 +1601,36 @@ export type Database = {
           social_energy: Database["public"]["Enums"]["social_energy"]
         }[]
       }
+      add_comment: { Args: { p_body: string; p_post: string }; Returns: string }
       age_in_years: { Args: { dob: string }; Returns: number }
       block_user: { Args: { p_user: string }; Returns: undefined }
       can_i_message: { Args: { conv: string }; Returns: boolean }
       can_message: { Args: { conv: string; uid: string }; Returns: boolean }
+      can_moderate: { Args: { p_community: string }; Returns: boolean }
+      cancel_event: { Args: { p_event: string }; Returns: undefined }
+      cancel_rsvp: { Args: { p_event: string }; Returns: undefined }
+      community_ban: {
+        Args: { p_community: string; p_reason?: string; p_user: string }
+        Returns: undefined
+      }
+      community_feed: {
+        Args: { p_before?: string; p_community: string; p_limit?: number }
+        Returns: {
+          author_label: string
+          body: string
+          comment_count: number
+          created_at: string
+          hidden: boolean
+          is_anonymous: boolean
+          is_mine: boolean
+          kind: Database["public"]["Enums"]["post_kind"]
+          my_reactions: string[]
+          my_vote: string
+          poll: Json
+          post_id: string
+          reactions: Json
+        }[]
+      }
       complete_onboarding: { Args: never; Returns: string }
       conversation_peer: {
         Args: { p_conversation: string }
@@ -1084,6 +1641,30 @@ export type Database = {
           person_id: string
         }[]
       }
+      create_event: {
+        Args: {
+          p_area: string
+          p_capacity: number
+          p_community: string
+          p_description: string
+          p_ends: string
+          p_starts: string
+          p_title: string
+        }
+        Returns: string
+      }
+      create_post: {
+        Args: {
+          p_anonymous: boolean
+          p_body: string
+          p_community: string
+          p_kind: Database["public"]["Enums"]["post_kind"]
+          p_poll_options?: string[]
+        }
+        Returns: string
+      }
+      delete_my_comment: { Args: { p_comment: string }; Returns: undefined }
+      delete_my_post: { Args: { p_post: string }; Returns: undefined }
       discover_candidates: {
         Args: {
           p_category?: string
@@ -1123,9 +1704,25 @@ export type Database = {
         Args: { features: Json; p_state: string }
         Returns: number
       }
+      is_active_member_account: { Args: { uid: string }; Returns: boolean }
       is_blocked_pair: { Args: { a: string; b: string }; Returns: boolean }
+      is_community_member: {
+        Args: { p_community: string; uid: string }
+        Returns: boolean
+      }
       is_conversation_member: { Args: { conv: string }; Returns: boolean }
       is_discoverable: { Args: { uid: string }; Returns: boolean }
+      join_community: { Args: { p_community: string }; Returns: undefined }
+      leave_community: { Args: { p_community: string }; Returns: undefined }
+      moderate_content: {
+        Args: {
+          p_hide: boolean
+          p_id: string
+          p_reason?: string
+          p_type: string
+        }
+        Returns: undefined
+      }
       my_connections: {
         Args: never
         Returns: {
@@ -1162,6 +1759,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      post_comments: {
+        Args: { p_post: string }
+        Returns: {
+          author_label: string
+          body: string
+          comment_id: string
+          created_at: string
+          hidden: boolean
+          is_mine: boolean
+        }[]
+      }
       report_content: {
         Args: {
           p_details?: string
@@ -1174,6 +1782,13 @@ export type Database = {
       respond_connection_request: {
         Args: { p_accept: boolean; p_request: string }
         Returns: string
+      }
+      rsvp_event: {
+        Args: {
+          p_event: string
+          p_status: Database["public"]["Enums"]["rsvp_status"]
+        }
+        Returns: undefined
       }
       send_connection_request: {
         Args: { p_kind?: string; p_note?: string; p_recipient: string }
@@ -1200,8 +1815,105 @@ export type Database = {
           state: string
         }[]
       }
+      toggle_reaction: {
+        Args: { p_emoji: string; p_post: string }
+        Returns: boolean
+      }
       unblock_user: { Args: { p_user: string }; Returns: undefined }
       unmatch: { Args: { p_conversation: string }; Returns: undefined }
+      am_i_plan_crew: { Args: { p_plan: string }; Returns: boolean }
+      cancel_plan: { Args: { p_plan: string }; Returns: undefined }
+      create_plan: {
+        Args: {
+          p_area: string
+          p_crew_size: number
+          p_kind: string
+          p_pitch: string
+          p_starts: string
+          p_tags?: string[]
+          p_title: string
+        }
+        Returns: string
+      }
+      leave_plan: { Args: { p_plan: string }; Returns: undefined }
+      plan_detail: {
+        Args: { p_plan: string }
+        Returns: {
+          area_label: string
+          cancelled: boolean
+          crew_count: number
+          crew_size: number
+          host_nickname: string
+          is_host: boolean
+          kind: string
+          my_status: string
+          pitch: string
+          plan_id: string
+          shared_with_host: number
+          starts_at: string
+          tags: string[]
+          title: string
+        }[]
+      }
+      plan_feed: {
+        Args: { p_kind?: string; p_mine?: boolean }
+        Returns: {
+          area_label: string
+          cancelled: boolean
+          crew_count: number
+          crew_size: number
+          host_nickname: string
+          is_host: boolean
+          kind: string
+          my_status: string
+          pitch: string
+          plan_id: string
+          shared_with_host: number
+          starts_at: string
+          tags: string[]
+          title: string
+        }[]
+      }
+      plan_people: {
+        Args: { p_plan: string }
+        Returns: {
+          is_host: boolean
+          nickname: string
+          note: string
+          requested_at: string
+          status: string
+          user_id: string
+        }[]
+      }
+      request_to_join_plan: { Args: { p_note?: string; p_plan: string }; Returns: undefined }
+      respond_to_plan_request: {
+        Args: { p_accept: boolean; p_plan: string; p_user: string }
+        Returns: undefined
+      }
+      send_plan_message: { Args: { p_body: string; p_plan: string }; Returns: string }
+      upcoming_events: {
+        Args: { p_community?: string; p_mine?: boolean }
+        Returns: {
+          area_label: string
+          capacity: number
+          community_id: string
+          community_name: string
+          community_slug: string
+          description: string
+          ends_at: string
+          event_id: string
+          going: number
+          interested: number
+          is_mine: boolean
+          my_status: Database["public"]["Enums"]["rsvp_status"]
+          starts_at: string
+          title: string
+        }[]
+      }
+      vote_poll: {
+        Args: { p_option: string; p_post: string }
+        Returns: undefined
+      }
       withdraw_connection_request: {
         Args: { p_request: string }
         Returns: undefined
@@ -1211,6 +1923,8 @@ export type Database = {
       account_status: "active" | "suspended" | "banned"
       app_role: "admin" | "moderator"
       chronotype: "morning" | "night" | "flexible"
+      community_kind: "cultural" | "interest" | "local"
+      community_role: "member" | "moderator"
       connection_intent: "dating" | "friendship" | "both" | "communities"
       connection_status: "pending" | "accepted" | "declined" | "withdrawn"
       conversation_depth: "deep" | "light" | "both"
@@ -1221,7 +1935,9 @@ export type Database = {
       location_source: "manual" | "browser_suggested"
       message_frequency: "often" | "daily" | "relaxed"
       planning_style: "spontaneous" | "organised" | "mix"
+      post_kind: "discussion" | "story" | "poll"
       report_status: "open" | "reviewing" | "actioned" | "dismissed"
+      rsvp_status: "going" | "interested"
       social_energy: "introvert" | "ambivert" | "extrovert"
       subcategory_kind: "multi" | "single" | "text"
     }
@@ -1354,6 +2070,8 @@ export const Constants = {
       account_status: ["active", "suspended", "banned"],
       app_role: ["admin", "moderator"],
       chronotype: ["morning", "night", "flexible"],
+      community_kind: ["cultural", "interest", "local"],
+      community_role: ["member", "moderator"],
       connection_intent: ["dating", "friendship", "both", "communities"],
       connection_status: ["pending", "accepted", "declined", "withdrawn"],
       conversation_depth: ["deep", "light", "both"],
@@ -1364,7 +2082,9 @@ export const Constants = {
       location_source: ["manual", "browser_suggested"],
       message_frequency: ["often", "daily", "relaxed"],
       planning_style: ["spontaneous", "organised", "mix"],
+      post_kind: ["discussion", "story", "poll"],
       report_status: ["open", "reviewing", "actioned", "dismissed"],
+      rsvp_status: ["going", "interested"],
       social_energy: ["introvert", "ambivert", "extrovert"],
       subcategory_kind: ["multi", "single", "text"],
     },

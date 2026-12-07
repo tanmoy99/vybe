@@ -198,8 +198,11 @@ describe("scoring data", () => {
   });
 
   it("taste twin mode requires 5+ shared interests", async () => {
-    const viewer = await makeMember(db, { suburbId: 4 });
-    const twin = await makeMember(db, { suburbId: 4 });
+    // Results are capped at 30 and earlier tests leave many 5-interest members at suburb 4 with tied
+    // scores; extra shared interests rank the twin clearly first so the test isn't order-dependent.
+    const interests = [...FIVE_INTERESTS, ...OTHER_FIVE.slice(3)];
+    const viewer = await makeMember(db, { suburbId: 4, interests });
+    const twin = await makeMember(db, { suburbId: 4, interests });
     const partial = await makeMember(db, { suburbId: 4, interests: [...FIVE_INTERESTS.slice(0, 2), ...OTHER_FIVE.slice(0, 3)] });
     const seen = ids(await discover(db, viewer, "taste_twin"));
     expect(seen).toContain(twin);

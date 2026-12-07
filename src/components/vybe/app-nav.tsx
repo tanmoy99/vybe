@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Globe2, MessageCircle, Orbit, Radar, UserRound } from "lucide-react";
+import { CalendarHeart, Globe2, MessageCircle, Orbit, Radar, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const APP_NAV = [
   { href: "/universe", label: "Universe", icon: Orbit },
+  { href: "/plans", label: "Plans", icon: CalendarHeart },
   { href: "/radar", label: "Radar", icon: Radar },
   { href: "/worlds", label: "Worlds", icon: Globe2 },
   { href: "/connections", label: "Connections", icon: MessageCircle },

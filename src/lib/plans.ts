@@ -11,6 +11,7 @@ export type PlanItem = {
   crewSize: number;
   crewCount: number;
   tags: string[];
+  hostId: string;
   hostNickname: string;
   isHost: boolean;
   myStatus: "requested" | "in" | "declined" | "left" | null;
@@ -28,6 +29,7 @@ type PlanRow = {
   crew_size: number;
   crew_count: number;
   tags: string[] | null;
+  host_id: string;
   host_nickname: string;
   is_host: boolean;
   my_status: string | null;
@@ -46,6 +48,7 @@ function toPlan(p: PlanRow): PlanItem {
     crewSize: p.crew_size,
     crewCount: p.crew_count,
     tags: p.tags ?? [],
+    hostId: p.host_id,
     hostNickname: p.host_nickname,
     isHost: p.is_host,
     myStatus: (p.my_status as PlanItem["myStatus"]) ?? null,

@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, MapPin, Plus, Sparkles, Users } from "lucide-react";
-import { AvatarOrb } from "@/components/vybe/avatar-orb";
-import { PersonAvatar } from "@/components/vybe/person-avatar";
+import { PersonAvatar, type Face } from "@/components/vybe/person-avatar";
 import type { Candidate } from "@/lib/discovery";
-import { hueFor } from "@/lib/person-hue";
 import { planKind } from "@/lib/plan-kinds";
 import { daysFromToday, formatLocal, localHour } from "@/lib/time";
 import type { PlanItem } from "@/lib/plans";
@@ -61,14 +59,14 @@ export function StoriesRail({ plans }: { plans: PlanItem[] }) {
 }
 
 /** A plan presented like a post: who, a big visual, and one clear action. */
-export function PlanPost({ plan }: { plan: PlanItem }) {
+export function PlanPost({ plan, hostFace = null }: { plan: PlanItem; hostFace?: Face | null }) {
   const kind = planKind(plan.kind);
   const seats = plan.crewSize - plan.crewCount;
   const status = plan.isHost ? "You're hosting" : plan.myStatus === "in" ? "You're in 🎉" : plan.myStatus === "requested" ? "Request sent" : null;
   return (
     <article className="overflow-hidden rounded-3xl border border-ink/8 bg-ink/[0.02]">
       <header className="flex items-center gap-3 px-4 py-3">
-        <AvatarOrb hue={hueFor(plan.hostNickname)} className="size-9" />
+        <PersonAvatar id={plan.hostId} face={hostFace} className="size-9" />
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-semibold">{plan.isHost ? "You" : plan.hostNickname}</p>
           <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">

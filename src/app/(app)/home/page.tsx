@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { requireOnboardedProfile } from "@/lib/auth/dal";
 import { getFeed, listCommunities, type FeedPost } from "@/lib/communities";
 import { discover, getReadiness, type Candidate } from "@/lib/discovery";
+import { getFaces } from "@/lib/faces";
 import type { Hue } from "@/lib/hue";
 import { getPlans, type PlanItem } from "@/lib/plans";
 import { MIN_INTERESTS_FOR_DISCOVERY } from "@/lib/validation/interests";
@@ -56,9 +57,10 @@ async function Home({ searchParams }: { searchParams: Promise<Record<string, str
   const canDiscover =
     readiness.hasLocation && readiness.interestCount >= MIN_INTERESTS_FOR_DISCOVERY && readiness.intent !== "communities" && readiness.discoverable && !readiness.paused;
 
-  const [postLists, people] = await Promise.all([
+  const [postLists, people, hostFaces] = await Promise.all([
     Promise.all(joined.map(async (c) => (await getFeed(c.id).catch(() => [])).map((post) => ({ post, c })))),
     canDiscover ? discover(profile.id, { limit: 12 }).catch((): Candidate[] => []) : Promise.resolve([] as Candidate[]),
+    getFaces([...new Set(plans.map((p) => p.hostId))]).catch(() => ({}) as Awaited<ReturnType<typeof getFaces>>),
   ]);
   const posts = postLists
     .flat()
@@ -105,7 +107,7 @@ async function Home({ searchParams }: { searchParams: Promise<Record<string, str
         <ol className="space-y-6" aria-label="Your feed">
           {items.map((item, i) => (
             <Fragment key={item.type === "plan" ? `p-${item.plan.id}` : `c-${item.post.id}`}>
-              <li>{item.type === "plan" ? <PlanPost plan={item.plan} /> : <CommunityPost post={item.post} community={item.community} />}</li>
+              <li>{item.type === "plan" ? <PlanPost plan={item.plan} hostFace={hostFaces[item.plan.hostId] ?? null} /> : <CommunityPost post={item.post} community={item.community} />}</li>
               {i === peopleAfter - 1 && people.length > 0 && (
                 <li>
                   <PeopleRow people={people} />

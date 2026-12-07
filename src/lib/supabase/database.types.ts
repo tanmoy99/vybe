@@ -2027,6 +2027,7 @@ export type Database = {
           cancelled: boolean
           crew_count: number
           crew_size: number
+          host_id: string
           host_nickname: string
           is_host: boolean
           kind: string
@@ -2046,6 +2047,7 @@ export type Database = {
           cancelled: boolean
           crew_count: number
           crew_size: number
+          host_id: string
           host_nickname: string
           is_host: boolean
           kind: string

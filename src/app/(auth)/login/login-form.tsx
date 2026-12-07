@@ -21,7 +21,7 @@ export function LoginForm() {
   return (
     <div className="space-y-5">
       {linkError && !state.message && (
-        <FormAlert state={{ message: "That link is invalid or has expired. Please try again." }} />
+        <FormAlert state={{ message: "That link is invalid or has expired. Log in, or ask for a code instead." }} />
       )}
       <FormAlert state={state} />
 
@@ -39,8 +39,9 @@ export function LoginForm() {
         </form>
       ) : (
         <form action={magicAction} className="space-y-5" noValidate>
+          <input type="hidden" name="next" value={next} />
           <TextField name="email" label="Email" type="email" autoComplete="email" inputMode="email" required errors={errors.email} />
-          <SubmitButton size="lg">Email me a sign-in link</SubmitButton>
+          <SubmitButton size="lg">Email me a code</SubmitButton>
         </form>
       )}
 
@@ -50,7 +51,7 @@ export function LoginForm() {
         className="w-full"
         onClick={() => setMode(mode === "password" ? "magic" : "password")}
       >
-        {mode === "password" ? "Use a sign-in link instead" : "Use my password instead"}
+        {mode === "password" ? "Log in with an email code instead" : "Use my password instead"}
       </Button>
     </div>
   );

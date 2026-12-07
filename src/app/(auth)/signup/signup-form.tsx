@@ -17,22 +17,26 @@ function maxAdultDob() {
 export function SignUpForm() {
   const [state, action] = useActionState<FormState, FormData>(signUpAction, {});
   const errors = state.fieldErrors ?? {};
+  const values = state.values ?? {};
 
   if (state.ok) {
     return (
       <div className="space-y-4 text-center" role="status">
         <MailCheck className="mx-auto size-10 text-violet" aria-hidden="true" />
-        <h2 className="text-xl font-semibold">Check your inbox</h2>
+        <h2 className="text-xl font-semibold">Almost there</h2>
         <p className="text-muted-foreground">{state.message}</p>
-        <p className="text-sm text-muted-foreground">The link expires in one hour. Check spam if it doesn&apos;t arrive.</p>
+        <Link href="/login" className="inline-block text-violet hover:underline">
+          Go to log in →
+        </Link>
       </div>
     );
   }
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    // Re-keyed per response so defaults refill after React resets the form on submit.
+    <form key={JSON.stringify(state)} action={action} className="space-y-5" noValidate>
       <FormAlert state={state} />
-      <TextField name="email" label="Email" type="email" autoComplete="email" inputMode="email" required errors={errors.email} />
+      <TextField name="email" label="Email" type="email" autoComplete="email" inputMode="email" required defaultValue={values.email} errors={errors.email} />
       <TextField
         name="password"
         label="Password"
@@ -48,6 +52,7 @@ export function SignUpForm() {
         type="date"
         autoComplete="bday"
         required
+        defaultValue={values.dateOfBirth}
         // Set on focus rather than render so a prerendered page never carries a stale date.
         onFocus={(e) => (e.currentTarget.max = maxAdultDob())}
         min="1900-01-01"
@@ -58,7 +63,7 @@ export function SignUpForm() {
       <fieldset className="space-y-3">
         <legend className="sr-only">Confirmations</legend>
         <div className="flex items-start gap-3">
-          <Checkbox id="adultAttested" name="adultAttested" value="on" aria-describedby="adultAttested-error" className="mt-0.5" />
+          <Checkbox id="adultAttested" name="adultAttested" value="on" defaultChecked={values.adultAttested === "on"} aria-describedby="adultAttested-error" className="mt-0.5" />
           <div className="space-y-1">
             <Label htmlFor="adultAttested" className="leading-snug font-normal">
               I confirm I&apos;m 18 or older.
@@ -67,7 +72,7 @@ export function SignUpForm() {
           </div>
         </div>
         <div className="flex items-start gap-3">
-          <Checkbox id="termsAccepted" name="termsAccepted" value="on" aria-describedby="termsAccepted-error" className="mt-0.5" />
+          <Checkbox id="termsAccepted" name="termsAccepted" value="on" defaultChecked={values.termsAccepted === "on"} aria-describedby="termsAccepted-error" className="mt-0.5" />
           <div className="space-y-1">
             <Label htmlFor="termsAccepted" className="block leading-snug font-normal">
               I agree to the{" "}

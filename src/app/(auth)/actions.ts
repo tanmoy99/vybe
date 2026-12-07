@@ -19,6 +19,13 @@ function fieldErrors(error: z.ZodError): FormState {
 }
 
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
+  // Echoed back on failure so the form keeps what was typed. The password is never echoed.
+  const values = {
+    email: String(formData.get("email") ?? ""),
+    dateOfBirth: String(formData.get("dateOfBirth") ?? ""),
+    adultAttested: formData.get("adultAttested") ? "on" : "",
+    termsAccepted: formData.get("termsAccepted") ? "on" : "",
+  };
   const parsed = signUpSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -26,11 +33,11 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
     adultAttested: formData.get("adultAttested") ?? undefined,
     termsAccepted: formData.get("termsAccepted") ?? undefined,
   });
-  if (!parsed.success) return fieldErrors(parsed.error);
+  if (!parsed.success) return { ...fieldErrors(parsed.error), values };
 
   const { email, password, dateOfBirth } = parsed.data;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -41,18 +48,29 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   });
 
   if (error) {
+    // Code and status only: enough to diagnose from Vercel logs without logging personal data.
+    console.error("signUp failed", { code: error.code, status: error.status });
     if (error.code === "weak_password") {
-      return { fieldErrors: { password: [error.message] } };
+      return { fieldErrors: { password: [error.message] }, values };
     }
-    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
-      return { message: "Too many attempts. Please wait a minute and try again." };
+    if (error.code === "over_email_send_rate_limit") {
+      return { message: "We're getting a lot of sign-ups right now and couldn't send your confirmation email. Please try again in an hour.", values };
+    }
+    if (error.status === 429) {
+      return { message: "Too many attempts. Please wait a minute and try again.", values };
+    }
+    if (error.code === "email_address_not_authorized" || error.code === "email_address_invalid" || /sending/i.test(error.message)) {
+      return { message: "We couldn't send a confirmation email to that address just now. Please try again later.", values };
     }
     // Database trigger rejections surface as a generic auth error; don't leak internals.
-    return { message: "We couldn't create your account. Check your details and try again." };
+    return { message: "We couldn't create your account. Check your details and try again.", values };
   }
 
+  // With email confirmation off, Supabase signs the new member in straight away.
+  if (data.session) redirect("/onboarding");
+
   // Same response whether or not the email already exists (prevents account enumeration).
-  return { ok: true, message: `Check ${email} for a link to confirm your account.` };
+  return { ok: true, message: `If ${email} already has a VYBE account, log in with it instead. Otherwise, check your inbox for a confirmation link.` };
 }
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {

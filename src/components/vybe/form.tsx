@@ -37,6 +37,8 @@ export type FormState = {
   ok?: boolean;
   message?: string;
   fieldErrors?: Record<string, string[] | undefined>;
+  /** Non-secret values to put back into the form after a failed submit (never passwords). */
+  values?: Record<string, string>;
 };
 
 export function FieldError({ id, errors }: { id: string; errors?: string[] }) {

@@ -43,9 +43,17 @@ export async function setHomeSuburbAction(
   const profile = await requireOnboardedProfile();
   if (!Number.isInteger(suburbId) || suburbId <= 0) return { ok: false, message: "Choose a suburb from the list." };
   const supabase = await createClient();
-  const { error } = await supabase
+  // Update, then insert if there was no row. Not an upsert: PostgREST's upsert also writes user_id
+  // in its UPDATE clause, and members may only update suburb_id and source (column grants).
+  const updated = await supabase
     .from("user_location_preferences")
-    .upsert({ user_id: profile.id, suburb_id: suburbId, source }, { onConflict: "user_id" });
+    .update({ suburb_id: suburbId, source })
+    .eq("user_id", profile.id)
+    .select("user_id");
+  const { error } =
+    updated.error || (updated.data ?? []).length > 0
+      ? updated
+      : await supabase.from("user_location_preferences").insert({ user_id: profile.id, suburb_id: suburbId, source });
   if (error) {
     if (/SUBURB_CHANGE_LIMIT/.test(error.message)) {
       return { ok: false, message: "You can change your home area 3 times in 30 days. Please try again later." };

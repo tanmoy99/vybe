@@ -197,7 +197,8 @@ password_requirements = "lower_upper_letters_digits"
 
 [auth.rate_limit]
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-email_sent = 2
+# Brevo's free plan allows 300 a day, so stay under that.
+email_sent = 12
 # Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
 sms_sent = 30
 # Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -224,8 +225,8 @@ enable_signup = true
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
-# Off for the beta: Supabase's built-in mailer can't email the public. Turn back on once custom SMTP is set up.
-enable_confirmations = false
+# Emails go out through Brevo (see [auth.email.smtp]).
+enable_confirmations = true
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
@@ -236,14 +237,16 @@ otp_length = 8
 otp_expiry = 3600
 
 # Use a production-ready SMTP server
-# [auth.email.smtp]
-# enabled = true
-# host = "smtp.sendgrid.net"
-# port = 587
-# user = "apikey"
-# pass = "env(SENDGRID_API_KEY)"
-# admin_email = "admin@email.com"
-# sender_name = "Admin"
+# VYBE sends auth emails through Brevo's free plan (300/day). The values come from .env.local.
+# The Brevo SMTP key expires on 7 Dec 2027: generate a new one before then and run config push again.
+[auth.email.smtp]
+enabled = true
+host = "smtp-relay.brevo.com"
+port = 587
+user = "env(SMTP_USER)"
+pass = "env(SMTP_PASS)"
+admin_email = "env(SMTP_SENDER)"
+sender_name = "VYBE"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
@@ -416,18 +419,15 @@ enabled = true
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
-# VYBE: custom templates need custom SMTP on hosted free-tier projects. Uncomment after
-# configuring SMTP (e.g. Resend). Until then, default emails use ?code= links, which
-# /auth/confirm handles (link must be opened in the same browser that signed up).
-# VYBE: token-hash links work across devices/browsers (no PKCE verifier cookie needed).
-# [auth.email.template.confirmation]
-# subject = "Confirm your VYBE account"
-# content_path = "./supabase/templates/confirmation.html"
+# VYBE: token-hash links work across devices and browsers (no PKCE verifier cookie needed).
+[auth.email.template.confirmation]
+subject = "Confirm your email to join VYBE 👋"
+content_path = "./supabase/templates/confirmation.html"
 
-# [auth.email.template.magic_link]
-# subject = "Your VYBE sign-in link"
-# content_path = "./supabase/templates/magic_link.html"
+[auth.email.template.magic_link]
+subject = "Your VYBE sign-in link ✨"
+content_path = "./supabase/templates/magic_link.html"
 
-# [auth.email.template.recovery]
-# subject = "Reset your VYBE password"
-# content_path = "./supabase/templates/recovery.html"
+[auth.email.template.recovery]
+subject = "Reset your VYBE password"
+content_path = "./supabase/templates/recovery.html"
